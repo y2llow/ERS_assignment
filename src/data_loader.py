@@ -18,7 +18,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-
 # Keep filenames in one place so changes to the assignment's input format
 # are easy to manage.
 REQUIRED_FILES = {
@@ -115,11 +114,11 @@ def _required_text(row: dict[str, str], field: str, filename: str) -> str:
 
 
 def _number(
-    row: dict[str, str],
-    field: str,
-    filename: str,
-    *,
-    integer: bool = False,
+        row: dict[str, str],
+        field: str,
+        filename: str,
+        *,
+        integer: bool = False,
 ) -> int | float:
     raw_value = _required_text(row, field, filename)
     try:
@@ -409,7 +408,7 @@ def _validate_references(data: ScenarioData) -> None:
             )
 
 
-def load_scenario(scenario_dir: str | Path) -> ScenarioData:
+def load_scenario(scenario_dir: str | Path, incidents_path=None) -> ScenarioData:
     """
     Load one complete scenario directory.
 
@@ -429,7 +428,8 @@ def load_scenario(scenario_dir: str | Path) -> ScenarioData:
     missing_files = [
         filename
         for filename in REQUIRED_FILES.values()
-        if not (directory / filename).is_file()
+        if not (Path(
+            incidents_path) if filename == "incidents.csv" and incidents_path is not None else directory / filename).is_file()
     ]
     if missing_files:
         missing = ", ".join(missing_files)
@@ -441,7 +441,8 @@ def load_scenario(scenario_dir: str | Path) -> ScenarioData:
         scenario_dir=directory,
         city_graph=_load_city_graph(directory / REQUIRED_FILES["city_graph"]),
         responders=_load_responders(directory / REQUIRED_FILES["responders"]),
-        incidents=_load_incidents(directory / REQUIRED_FILES["incidents"]),
+        incidents=_load_incidents(
+            Path(incidents_path) if incidents_path is not None else directory / REQUIRED_FILES["incidents"]),
         road_reports=_load_road_reports(directory / REQUIRED_FILES["road_reports"]),
         road_probabilities=_read_json(
             directory / REQUIRED_FILES["road_probabilities"]
@@ -454,5 +455,15 @@ def load_scenario(scenario_dir: str | Path) -> ScenarioData:
         ),
     )
 
+    if (directory / "shifts.csv").exists():
+        roster = {r["responder_id"]: r for r in data.responders}
+        for r in roster.values():
+            r["shifts"] = []
+        for row in _read_csv(directory / "shifts.csv", {"responder_id", "shift_start", "shift_end"}):
+            rid = row["responder_id"]
+            start, end = float(row["shift_start"]), float(row["shift_end"])
+            if rid not in roster or not 0 <= start < end:
+                raise ScenarioDataError(f"Invalid shift: {row}")
+            roster[rid]["shifts"].append((start, end))
     _validate_references(data)
     return data
