@@ -1,0 +1,48 @@
+[
+  {
+    "responder_id": "R10",
+    "incident_id": "I3",
+    "path": [
+      "N2"
+    ],
+    "time": 0
+  },
+  {
+    "responder_id": "R1",
+    "incident_id": "I1",
+    "path": [
+      "H1",
+      "N4",
+      "N1"
+    ],
+    "time": 0
+  },
+  {
+    "responder_id": "R4",
+    "incident_id": "I5",
+    "path": [
+      "H2",
+      "N8"
+    ],
+    "time": 0
+  },
+  {
+    "responder_id": "R7",
+    "incident_id": "I8",
+    "path": [
+      "N10",
+      "N9",
+      "N2"
+    ],
+    "time": 20
+  },
+  {
+    "responder_id": "R10",
+    "incident_id": "I11",
+    "path": [
+      "N2",
+      "N9"
+    ],
+    "time": 50
+  }
+]
