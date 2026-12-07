@@ -5,7 +5,8 @@ known at its timestamp and is never looked at before.
 
 Decision moments (events):
     - an incident appears (its timestamp);
-    - a responder becomes free again (free_at).
+    - a responder becomes free again (free_at);
+    - a shift starts while incidents are pending.
 
 At every decision moment:
     1. reveal the incidents whose timestamp has been reached;
@@ -13,7 +14,7 @@ At every decision moment:
     3. call allocate() for all pending incidents (constraint-based allocation,
        routes from the A* planner, departure time = current time);
     4. update the responders that received an assignment:
-           location = incident location, free_at = arrival + time_required;
+           location = incident location, free_at = last team arrival + time_required;
     5. jump to the next decision moment.
 
 The simulation stops when no event is left that could change the situation.
@@ -53,7 +54,7 @@ def run_simulation(data, planner, priority_weights=None) -> SimulationResult:
         for r in data.responders
     ]
     incidents = sorted(data.incidents, key=lambda i: (i["timestamp"], i["incident_id"]))
-    by_id = {i["incident_id"]: i for i in incidents}
+    by_id = {}
 
     pending: dict[str, dict[str, Any]] = {}
     last_reason: dict[str, str] = {}
@@ -69,6 +70,7 @@ def run_simulation(data, planner, priority_weights=None) -> SimulationResult:
         while next_index < len(incidents) and incidents[next_index]["timestamp"] <= now + _EPS:
             incident = incidents[next_index]
             pending[incident["incident_id"]] = incident
+            by_id[incident["incident_id"]] = incident
             log.append(f"t={now:g}: {incident['incident_id']} appears at "
                        f"{incident['location']} ({incident['priority']}, needs "
                        f"{incident['required_capability']}, deadline {incident['deadline']:g})")
@@ -91,7 +93,7 @@ def run_simulation(data, planner, priority_weights=None) -> SimulationResult:
                 responder["location"] = by_id[a.incident_id]["location"]
                 responder["free_at"] = a.busy_until
                 assignments.append(a)
-                del pending[a.incident_id]
+                pending.pop(a.incident_id, None)
                 log.append(f"t={now:g}: {a.responder_id} -> {a.incident_id} via "
                            f"{'-'.join(a.path)}, arrives {a.arrival_time:.1f} "
                            f"(response {a.response_time:.1f} s), free again at {a.busy_until:.1f}")
@@ -104,6 +106,7 @@ def run_simulation(data, planner, priority_weights=None) -> SimulationResult:
             upcoming.append(incidents[next_index]["timestamp"])
         if pending:
             upcoming += [r["free_at"] for r in responders if r["free_at"] > now + _EPS]
+            upcoming += [a for r in responders for a, b in r.get("shifts", []) if a > now + _EPS]
         if not upcoming:
             break
         now = min(upcoming)
