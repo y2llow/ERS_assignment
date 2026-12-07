@@ -126,3 +126,21 @@ Possible extensions include scheduling responders from their future availability
 5. Review the source modules and tests for implementation details and assumptions.
 
 The project report contains the design rationale, LLM collaboration record, scenario analysis and critical reflection.
+
+# Assignment 2 baseline
+
+Run from the project root with Python 3.10+:
+
+```sh
+python assignment2_files/generate_day.py --seed 42 --day 0 --output Days/day0.csv
+python run.py assignment2_files/city --incidents Days/day0.csv --output output/day0
+python -m pytest -q
+```
+
+The original generator remains unchanged. The new wrapper writes only incidents. CSV replay releases rows at their timestamps; the event scheduler sees the next timestamp, but allocation receives only pending released incidents. Each simulation resets responder state. Static files are reused on disk, not cached across application calls.
+
+Teams are inclusion-minimal skill covers, dispatched simultaneously. Work starts at the last arrival and everyone remains busy until work finishes. The baseline requires the entire assignment to fit one shift (no overtime); missing shifts.csv means legacy always-on duty. The deadline is latest team arrival. The existing priority objective and bounded search remain. The validator and statistics account for teams. Travel times are expected rather than realized. No learning is implemented.
+
+147 tests passed in the development environment. The full seed-42 day (420 incidents) did not finish within the 200-second tool execution window; full-day performance and validity remain unverified. The generated incident-only CSV matched the original generator output byte-for-byte. The existing allocator node limit does not bound team enumeration or route computation.
+
+
