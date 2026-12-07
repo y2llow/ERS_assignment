@@ -1,53 +1,10 @@
-"""Constraint-based allocation of responders to incidents.
-
-Called by the simulation at every decision moment (see simulation.py):
-
-    allocate(pending_incidents, responders, planner, now, priority_weights)
-
-It only decides ONE round: which of the responders that are free at `now` go to which of
-the incidents that are known at `now`. It never changes the responder dicts; the
-simulation updates location / free_at from the returned Assignment objects.
-
-Constraint satisfaction problem (CSP)
--------------------------------------
-Variables : one per pending incident.
-Domain    : the free responders that satisfy the HARD unary constraints, or "unassigned":
-              - capability   : responder has the incident's required capability
-              - availability : responder is free at `now` (free_at <= now)
-              - connectivity : the A* planner finds a route from the responder's location
-              - deadline     : arrival time (now + travel time) <= incident deadline
-Binary constraint (all-different): a responder serves at most one incident per round, and
-              an incident gets at most one responder.
-
-Objective (SOFT constraints, compared lexicographically)
-    1. maximise the summed priority weight of the incidents that get a responder
-       (Critical > High > Medium > Low, weights are configurable);
-    2. minimise the priority-weighted response time of those incidents.
-
-Search: depth-first backtracking with branch and bound.
-    - variable ordering: highest priority first, then fewest options (MRV), then earliest deadline;
-    - value ordering: fastest responder first;
-    - bound: the best conceivable completion (all remaining incidents served at their
-      fastest option); a branch that cannot beat the best solution so far is cut;
-    - the search starts from a greedy solution, so there is always a valid answer even
-      when `max_nodes` is reached (then `AllocationResult.optimal` is False).
-
-Assumptions (document in the report):
-    - Only responders that are free at `now` are assigned (no pre-booking of a busy one).
-    - The responder departs at `now` from its current location; there is no return trip.
-    - Response time = arrival time - incident timestamp (so waiting time counts).
-    - busy_until = arrival time + time_required of the incident.
-    - The deadline is the latest ARRIVAL time (arrival <= deadline is allowed).
-    - Being allocated now and waiting for a better responder later is not considered
-      (the simulation is online: it does not know future incidents).
-    - If a route is at most 2 seconds late, a deadline-aware route fallback may
-      try roads with higher blockage probability, up to the planner's limit.
-"""
-
+"""Team-based CSP allocation with branch and bound."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
+from itertools import combinations
+from src.duty import skills, on_duty, covers_shift
 
 DEFAULT_PRIORITY_WEIGHTS = {"Critical": 10.0, "High": 10.0, "Medium": 3.0, "Low": 1.0}
 DEFAULT_MAX_NODES = 200_000
@@ -104,6 +61,13 @@ class _Option:
     response_time: float
 
 
+@dataclass
+class _Team:
+    ids: frozenset[str]
+    members: tuple[_Option, ...]
+    response_time: float
+
+
 def _weight(incident: dict, weights: dict[str, float]) -> float:
     return float(weights[incident["priority"]])
 
@@ -120,20 +84,21 @@ def allocate(
     if priority_weights:
         weights.update(priority_weights)
 
-    free = [r for r in responders if r["free_at"] <= now + _EPS]
+    free = [r for r in responders if r["free_at"] <= now + _EPS and on_duty(r, now)]
+    roster = {r["responder_id"]: r for r in responders}
     unassigned: dict[str, str] = {}
-    options: dict[str, list[_Option]] = {}
+    options: dict[str, list[_Team]] = {}
 
     # ---- hard unary constraints -> domains
     for incident in incidents:
         iid = incident["incident_id"]
-        capability = incident["required_capability"]
+        capability = skills(incident["required_capability"])
 
-        if not any(capability in r["capabilities"] for r in responders):
+        if not capability <= set().union(*(skills(r["capabilities"]) for r in responders)):
             unassigned[iid] = NO_CAPABLE_RESPONDER
             continue
-        capable_free = [r for r in free if capability in r["capabilities"]]
-        if not capable_free:
+        capable_free = [r for r in free if capability & skills(r["capabilities"])]
+        if not capability <= set().union(*(skills(r["capabilities"]) for r in capable_free)):
             unassigned[iid] = ALL_BUSY
             continue
 
@@ -152,11 +117,22 @@ def allocate(
             if route.arrival_time <= incident["deadline"] + _EPS:
                 found.append(_Option(r["responder_id"], route,
                                      route.arrival_time - incident["timestamp"]))
-        if found:
-            found.sort(key=lambda o: (o.response_time, o.responder_id))
-            options[iid] = found
+        teams = []
+        for size in range(1, min(len(capability), len(found)) + 1):
+            for team in combinations(found, size):
+                ids = frozenset(o.responder_id for o in team)
+                if any(t.ids <= ids for t in teams):
+                    continue
+                if not capability <= set().union(*(skills(roster[r]["capabilities"]) for r in ids)):
+                    continue
+                arrival = max(o.route.arrival_time for o in team)
+                end = arrival + incident["time_required"]
+                if all(covers_shift(roster[r], now, end) for r in ids):
+                    teams.append(_Team(ids, team, arrival - incident["timestamp"]))
+        if teams:
+            options[iid] = sorted(teams, key=lambda t: (t.response_time, len(t.ids), sorted(t.ids)))
         else:
-            unassigned[iid] = TOO_LATE if any_route else UNREACHABLE
+            unassigned[iid] = ALL_BUSY if found else (TOO_LATE if any_route else UNREACHABLE)
 
     # ---- search: variable ordering
     by_id = {i["incident_id"]: i for i in incidents}
@@ -166,7 +142,7 @@ def allocate(
                          by_id[iid]["deadline"], iid),
     )
 
-    def cost_of(iid: str, option: _Option) -> float:
+    def cost_of(iid: str, option: _Team) -> float:
         return _weight(by_id[iid], weights) * option.response_time
 
     # lower bound on the cost of serving incident k..end (each at its fastest option)
@@ -179,13 +155,13 @@ def allocate(
         suffix_cost[k] = suffix_cost[k + 1] + cost_of(iid, options[iid][0])
 
     # ---- greedy baseline (also the fallback if the node limit is reached)
-    best_choice: dict[str, _Option] = {}
+    best_choice: dict[str, _Team] = {}
     used: set[str] = set()
     for iid in order:
         for option in options[iid]:
-            if option.responder_id not in used:
+            if not (option.ids & used):
                 best_choice[iid] = option
-                used.add(option.responder_id)
+                used.update(option.ids)
                 break
     best_score = (
         sum(_weight(by_id[i], weights) for i in best_choice),
@@ -195,7 +171,7 @@ def allocate(
     # ---- backtracking with branch and bound
     nodes = 0
     optimal = True
-    current: dict[str, _Option] = {}
+    current: dict[str, _Team] = {}
     used = set()
 
     def search(k: int, served: float, cost: float) -> None:
@@ -214,14 +190,14 @@ def allocate(
 
         iid = order[k]
         for option in options[iid]:
-            if option.responder_id in used:
+            if option.ids & used:
                 continue
-            used.add(option.responder_id)
+            used.update(option.ids)
             current[iid] = option
             search(k + 1, served + _weight(by_id[iid], weights),
                    cost + cost_of(iid, option))
             del current[iid]
-            used.discard(option.responder_id)
+            used.difference_update(option.ids)
         search(k + 1, served, cost)                  # leave this incident unassigned
 
     search(0, 0.0, 0.0)
@@ -234,17 +210,16 @@ def allocate(
             unassigned[iid] = ALL_BUSY               # capable responders went to others
             continue
         incident = by_id[iid]
-        assignments.append(Assignment(
-            responder_id=option.responder_id,
-            incident_id=iid,
-            path=list(option.route.path),
-            start_time=now,
-            arrival_time=option.route.arrival_time,
-            response_time=option.response_time,
-            busy_until=option.route.arrival_time + incident["time_required"],
-            cost=cost_of(iid, option),
-            threshold_used=option.route.threshold_used,
-        ))
+        for member in option.members:
+            assignments.append(Assignment(
+                responder_id=member.responder_id, incident_id=iid,
+                path=list(member.route.path), start_time=now,
+                arrival_time=member.route.arrival_time,
+                response_time=member.response_time,
+                busy_until=incident["timestamp"] + option.response_time + incident["time_required"],
+                cost=cost_of(iid, option) / len(option.members),
+                threshold_used=member.route.threshold_used,
+            ))
 
     return AllocationResult(
         assignments=assignments,
