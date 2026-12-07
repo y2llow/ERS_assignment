@@ -48,10 +48,10 @@ def write_outputs(plan, statistics_text, output_dir):
     return output_dir
 
 
-def run_application(scenario_path, output_dir="output"):
+def run_application(scenario_path, output_dir="output", incidents_path=None):
     """Execute the emergency response system for one scenario."""
     try:
-        data = load_scenario(Path(scenario_path))
+        data = load_scenario(Path(scenario_path), incidents_path)
     except ScenarioDataError as error:
         print(f"\nScenario loading failed: {error}")
         raise SystemExit(1)
