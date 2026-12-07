@@ -35,9 +35,13 @@ def compute_statistics(incidents: list[dict], simulation_result) -> Statistics:
     deadlines = {i["incident_id"]: i["deadline"] for i in incidents}
     assignments = simulation_result.assignments
 
-    handled = len(assignments)
-    met = sum(1 for a in assignments if a.arrival_time <= deadlines[a.incident_id] + 1e-9)
-    average = sum(a.response_time for a in assignments) / handled if handled else None
+    last = {}
+    for a in assignments:
+        if a.incident_id not in last or a.arrival_time > last[a.incident_id].arrival_time:
+            last[a.incident_id] = a
+    handled = len(last)
+    met = sum(1 for a in last.values() if a.arrival_time <= deadlines[a.incident_id] + 1e-9)
+    average = sum(a.response_time for a in last.values()) / handled if handled else None
 
     return Statistics(
         incidents_total=len(incidents),
