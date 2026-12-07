@@ -1,6 +1,6 @@
 """Generate repeatable emergency incidents, using only Python's standard library.
 
-Single day: python incident_generator.py --seed 42 --output Scenarios/Scenario1
+Single day: python incident_generator.py --seed 42 --output assignment1_files/Scenario1
 Many days:  python incident_generator.py --seed 42 --training 96 --validation 24
 Online:     IncidentGenerator(seed=42).release_until(simulation_time)
 """
@@ -171,7 +171,7 @@ def main():
         if args.day < 0:
             raise ValueError('--day must be nonnegative')
         if not batch:
-            output = args.output or Path('Scenarios/Scenario1')
+            output = args.output or Path('assignment1_files/Scenario1')
             count = write_scenario(output, args.seed, args.day, args.split, args.demand_scale,
                                    overwrite=args.overwrite)
             print(f'Generated {count} incidents over 12 hours in {output}')
@@ -182,7 +182,7 @@ def main():
         counts = {split: count or 0 for split, count in counts.items()}
         if min(counts.values()) < 0 or not sum(counts.values()):
             raise ValueError('Batch counts must be nonnegative and total at least one day')
-        output = args.output or Path('Scenarios')
+        output = args.output or Path('assignment1_files')
         if (output/'splits.csv').exists() and not args.overwrite:
             raise ValueError(f'{output}/splits.csv exists; choose another output or --overwrite')
         planned = [(split, day) for split, count in counts.items() for day in range(count)]

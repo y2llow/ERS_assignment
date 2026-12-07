@@ -1,6 +1,0 @@
-Artificial Intelligence Practicum Emergency Response Assignment
-System statistics :
-* 11 incidents handled
-* 6 responders used
-* Average response time : 700.5 s
-* Deadlines met : 55.0%

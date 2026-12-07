@@ -42,7 +42,7 @@ Run all commands from the project root.
     python -m pytest tests/test_responder_allocator.py -v    # one file
     python -m pytest tests -q                                # short output
 
-Tests that use the provided scenarios are skipped if the `Scenarios/` folder is missing.
+Tests that use the provided scenarios are skipped if the `` folder is missing.
 
 ## How it works (pipeline in `src/application.py`)
 

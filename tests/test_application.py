@@ -120,7 +120,7 @@ def test_missing_scenario_exits_with_error(tmp_path):
 
 @pytest.mark.parametrize("scenario", ["Scenario1", "Scenario2", "Scenario3"])
 def test_provided_scenarios_give_valid_plans(scenario, tmp_path):
-    path = Path("Scenarios") / scenario
+    path = Path("assignment1_files") / scenario
     if not path.is_dir():
         pytest.skip(f"{path} not present")
     run_application(path, tmp_path / "out")       # exits with code 1 if the plan is invalid

@@ -124,7 +124,7 @@ def test_model_wrapper_lookup():
 
 @pytest.mark.parametrize("scenario", ["Scenario1", "Scenario2", "Scenario3"])
 def test_provided_scenarios_produce_valid_distributions(scenario):
-    path = Path("Scenarios") / scenario
+    path = Path("assignment1_files") / scenario
     if not path.is_dir():
         pytest.skip(f"{path} not present")
     from src.data_loader import load_scenario

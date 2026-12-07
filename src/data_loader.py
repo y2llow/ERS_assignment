@@ -414,7 +414,7 @@ def load_scenario(scenario_dir: str | Path) -> ScenarioData:
     Load one complete scenario directory.
 
     Example:
-        scenario = load_scenario("Scenarios/Scenario1")
+        scenario = load_scenario("assignment1_files/Scenario1")
 
     Paths are interpreted relative to the current working directory unless
     an absolute path is provided.

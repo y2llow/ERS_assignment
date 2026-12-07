@@ -37,10 +37,10 @@ Split `required_capability` and responder `capabilities` on semicolons. Resolve 
 The example from the brief generates 96 training days and 24 validation days. You may justify a different number.
 
 ```sh
-python incident_generator.py --seed 42 --training 96 --validation 24 --output Scenarios
+python incident_generator.py --seed 42 --training 96 --validation 24 --output assignment1_files
 ```
 
-This creates `Scenarios/Scenario1` through `Scenarios/Scenario120` plus `Scenarios/splits.csv`, which maps each folder to its split. City and road inputs stay fixed while incidents vary. The same seed, split, zero-based day index and demand scale reproduce a day. The default scale is 1.0. For a lighter debugging run, try `--demand-scale 0.7`.
+This creates `../assignment1_files` through `../assignment1_files` plus `../assignment1_files`, which maps each folder to its split. City and road inputs stay fixed while incidents vary. The same seed, split, zero-based day index and demand scale reproduce a day. The default scale is 1.0. For a lighter debugging run, try `--demand-scale 0.7`.
 
 Keep whole days together. Fit the learning component and any preprocessing on training days. Use validation days to select settings. For a frozen evaluation, generate held-out days in a separate directory, for example:
 

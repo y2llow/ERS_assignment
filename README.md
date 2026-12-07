@@ -29,12 +29,12 @@ python -m pip install pytest
 python run.py
 ```
 
-The default scenario is `Scenarios/Scenario1`. To run each supplied scenario separately:
+The default scenario is `assignment1_files`. To run each supplied scenario separately:
 
 ```bash
-python run.py Scenarios/Scenario1 --output output/scenario1
-python run.py Scenarios/Scenario2 --output output/scenario2
-python run.py Scenarios/Scenario3 --output output/scenario3
+python run.py assignment1_files/Scenario1 --output output/scenario1
+python run.py assignment1_files/Scenario2 --output output/scenario2
+python run.py assignment1_files/Scenario3 --output output/scenario3
 ```
 
 Each run creates two files in its chosen output directory:

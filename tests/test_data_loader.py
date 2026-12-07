@@ -4,7 +4,7 @@ Run from the project root with:
     python -m pytest tests/test_data_loader.py -v
 
 The tests use temporary scenario directories, so they do not modify the
-provided Scenarios/ folders.
+provided assignment1_files/ folders.
 """
 
 import csv
@@ -401,7 +401,7 @@ def test_empty_csv_rows_are_ignored(valid_scenario):
 @pytest.mark.parametrize("scenario_name", ["Scenario1", "Scenario2", "Scenario3"])
 def test_provided_scenarios_load_if_present(scenario_name):
     """Integration test against the supplied data, when run from project root."""
-    scenario_path = Path("Scenarios") / scenario_name
+    scenario_path = Path("assignment1_files") / scenario_name
     if not scenario_path.is_dir():
         pytest.skip(f"{scenario_path} is not present in this checkout")
 
