@@ -6,8 +6,8 @@ in the simulation and allocation.
 
 Errors (plan is invalid):
     structure      missing/invalid fields, non-numeric or negative time
-    references     unknown responder or incident, incident assigned twice
-    capability     responder lacks the incident's required capability
+    references     unknown responder or incident, duplicate responder-incident pair
+    capability     team lacks required skills or member contributes none
     route          unknown node, missing directed road, path does not start at the
                    responder's current location or does not end at the incident,
                    road with P(Blocked) above `max_blocked_probability`
@@ -22,8 +22,7 @@ Limitations:
     - Travel times come from the same planner model (Bayes + HMM expectations), so a
       shared modelling error is not detected.
     - The true road status is hidden; "valid" means valid with respect to our estimate.
-    - Only a responder's own timeline is checked, not interaction between responders
-      (none is required by the assignment).
+    - Team work starts at the last arrival; shift coverage is checked through completion.
 """
 
 from __future__ import annotations
@@ -32,6 +31,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from src.route_planner import RoutePlannerError
+from src.duty import skills, covers_shift
 
 REQUIRED_KEYS = ("responder_id", "incident_id", "path", "time")
 _EPS = 1e-6
@@ -67,7 +67,9 @@ def validate_plan(
     incidents = {i["incident_id"]: i for i in data.incidents}
 
     by_responder: dict[str, list[dict[str, Any]]] = {}
-    seen_incidents: set[str] = set()
+    seen_incidents = set()
+    teams = {}
+    arrivals = {}
 
     # ---- per-entry checks that do not depend on other entries
     for index, entry in enumerate(plan):
@@ -92,12 +94,19 @@ def validate_plan(
         if not ok:
             continue
 
-        if iid in seen_incidents:
+        if (rid, iid) in seen_incidents or (iid in teams and len(skills(incidents[iid]["required_capability"])) == 1):
             report.errors.append(f"{label}: incident assigned more than once.")
-        seen_incidents.add(iid)
+        seen_incidents.add((rid, iid))
+        teams.setdefault(iid, set()).update(skills(responders[rid]["capabilities"]))
+        try:
+            travel = planner.path_travel_time(path, start)
+            if travel is not None:
+                arrivals[iid] = max(arrivals.get(iid, 0), start + travel)
+        except RoutePlannerError:
+            pass
 
         incident = incidents[iid]
-        if incident["required_capability"] not in responders[rid]["capabilities"]:
+        if not skills(incident["required_capability"]) & skills(responders[rid]["capabilities"]):
             report.errors.append(
                 f"{label}: responder lacks capability {incident['required_capability']!r}.")
         if start < incident["timestamp"] - _EPS:
@@ -128,6 +137,10 @@ def validate_plan(
                         f"(P(Blocked)={p_blocked:.2f}).")
 
         by_responder.setdefault(rid, []).append(entry)
+
+    for iid, covered in teams.items():
+        if not skills(incidents[iid]["required_capability"]) <= covered:
+            report.errors.append(f"{iid}: team lacks required skills")
 
     # ---- per-responder timeline: location, availability, overlap, deadline
     for rid, entries in by_responder.items():
@@ -160,7 +173,9 @@ def validate_plan(
                     report.errors.append(
                         f"{label}: arrives at {arrival:.1f}, after the deadline "
                         f"{incident['deadline']:g}.")
-                free_at = arrival + incident["time_required"]
+                free_at = arrivals[iid] + incident["time_required"]
+                if not covers_shift(responder, start, free_at):
+                    report.errors.append(f"{label}: assignment outside shift")
             location = incident["location"]
 
     return report
