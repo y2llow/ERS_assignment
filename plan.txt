@@ -1,0 +1,327 @@
+ONDERZOEKEN r-learning of d-learning:
+
+deep learning: We gaan veel verschillende scenrios genereren we gaan het systeem erop laten runnen en dan gaan we de wieghts aanpssen om te zien welke combinatie de beste resultaten kan veroorzaken.
+
+is goed omdat we al een systeem hebben dat veel scenrios kan genereren goed voor het leren nadeel we hebben mischien eccht heel hel veel scenrios nodig om echte imporvement te zien.
+
+reinforcment learning: We gaan het systeem maar wat laten deon en met een reward en discount function het systeem een beetej sturen in het exploren of de best mogelijke optie te vinden.
+
+is goed omdat we niet echt een oplossing hiervoor nodig hebben we hebben genoeg. is moeilijk mishcine omdat veel met exploren voor deze taak zal moeilijk zijn. 
+
+AI input:
+
+Deep learning: 
+Voordelen:
+Je hebt al een scenario generator waarmee je trainingsdata kunt genereren.
+Je kunt complexe verbanden tussen verschillende variabelen leren.
+De training kan losstaan van de uiteindelijke simulatie.
+Nadelen:
+Bij supervised learning moet je weten wat de gewenste output is. Hoe bepaal je welke responder daadwerkelijk de beste keuze is?
+Mogelijk heb je veel trainingsdata nodig.
+Als je bestaande algoritme de gewenste outputs genereert, bestaat het risico dat je neural network vooral je bestaande algoritme leert nabootsen.
+
+reinforcement learning: 
+Voordelen:
+Je hebt geen vooraf bepaalde correcte oplossingen nodig.
+Je kunt rechtstreeks leren uit de resultaten van je simulatie.
+Het systeem kan rekening leren houden met de gevolgen van beslissingen op langere termijn.
+Nadelen:
+De state space en action space kunnen snel heel groot worden.
+Een goede reward function ontwerpen is niet vanzelfsprekend.
+Exploration en integratie met de simulatie zijn moeilijker.
+Mijn grootste twijfel punten momenteel. Voor reinforcement learning heb ik nog geen idee hoe ik de reward function zou opstellen. Maar hiervoor zou ik ai kunne raadplagen ik ben momenteel meer geneigd om reinforcement learning te gebruiken omdat ik meer geintereceerd ben ik de werking van reinforcemnt learning. 
+
+als we reinforcement learning gaan gebruiken dat moet ik de keuze maken tussen Q-learing en approximate Q-learning. Omdat we met heel grote netwerken van nodes werken lijkt het mij beter om met approximate Q-learnign te werken zodat we niet mega grote tabellen moeten bijhouden.
+
+letterlijk van de slides:
+Too many states to visit them all in training 
+Too many states to hold the q-tables in memory
+
+dus dan moeten we Feature-Based Representations gebruiken dit is eigenlijk dat we inplaats van de echte states bij te houden dat we relaties zullen bijhouden tussen bijvorbeeld hoe ver de ambulance en de incident van elkaar zijn of hoeveel respodners dat er zijn of zo een dingen. Dus we hebben een vector fo features nodig.
+
+Daarna als we de Features hebben moeten we Linear Value Functions gaan gebruiken en dus weights gaan toepassen op de features om te zien welke features bealngrijker of minder belangrijk zijn. 
+dus we zullen een q function nodig hebben:
+ 
+
+Hoe gaan we deze q function updaten ? 
+we berekene eerst dus de differenec wat we verwachten en wat dan echte de waarde zal zijn van in deze state te zijn. 
+
+s = huidige state (toestand)   , a = gekozen actie.
+s' = nieuwe state na de actie , a' = mogelijke volgende actie.
+r = onmiddellijk ontvangen reward.
+ = discount factor (belang van toekomstige rewards).
+Q(s,a) = huidige geschatte waarde van de gekozen actie.
+a'Q(s',a') = hoogste Q-waarde van alle mogelijke acties in de nieuwe state.
+
+daarna gebruiken we de volgende update rule om de gewichten aan te passen. 
+
+: learning rate (hoe sterk we bijleren).
+difference: hoe verkeerd onze voorspelling was.
+fi(s,a): hoe sterk de feature aanwezig was.
+e-greedy: 
+Hier moet ik de kueze maken tussen e-greedy en de exploration fucntion ik ga e-greedy gebruiken omdat ik dan niet nog extra states meot bijhouden at wel bij de exploration funcite zo is. 
+
+Dus de RL-agent bepaalt welke allocatiestrategie wordt uitgevoerd. we gaan dus een kans e hebben om te exploreren en dan een 1-e kans om de actie met de hoogste Q-waarde te gebruiken. We zullen dan ook e altijd wat verlagen om uiteindelijk een geode strategy e gebruiken.
+
+exploration fucntio: GAAN WE NIET GEBRUIKEN IS GWN UITLEG VOOR DE THEORIE
+Hoe gaan we beslissen hoeveel het systeem nieuwe dingen mag proberen vs de beste mogelijk optie te gebruiken. Dus we gaan nu de exploration function teoveogen. 
+
+u = huidige geschatte Q-waarde.
+n = aantal keren dat de actie in die state werd uitgevoerd.
+k = constante die bepaalt hoe sterk we exploreren.
+kn = exploration bonus
+
+dus dan voegen we dit toe aan in onze Q-update function 
+
+
+Dat is dus de workflow van reinforcemnt learning. Nu het grootste probleem dat we nog hebben is de juiste rewards zoeken en de features bedenken maar hiervoor zal ik AI waarschijnlijk raadplegen. 
+
+
+
+Ok ik heb dus nu beslist dat ik RL zal gebruiken met Q-approxiamation en e-greedy. Ik heb aan AI gevraagd welke dingen dat ik nog moet beslissen voor dat ik kan starten met het programeren. 
+
+1. Actions: Bepalen welke beslissingen de RL-agent mag nemen. Bijvoorbeeld kiezen tussen verschillende combinaties van priority weights voor je bestaande CSP-allocator.
+
+We laten de RL-agent kiezen tussen drie vooraf bepaalde combinaties van priority weights.
+Je huidige allocator ondersteunt dit al via de parameter priority_weights.
+Priority
+A0: Baseline
+A1: Priority focused
+A2: Balanced
+Critical
+10
+20
+4
+High
+10
+10
+3
+Medium
+3
+3
+2
+Low
+1
+1
+1
+
+
+
+2. State representation: Bepalen welke informatie over de huidige toestand van het systeem relevant is, zoals beschikbare responders, openstaande incidenten en tijdstip.
+
+Beschikbare responders die ook on duty zijn.
+Openstaande incidenten.
+Huidige simulatietijd.
+Geschatte reistijd tussen responders en incidenten.
+Beschikbare capabilities van responders.
+Vereiste capabilities van incidenten.
+Resterende tijd tot deadlines.
+Prioriteit van incidenten.
+
+3. Feature vector: De state en mogelijke acties omzetten naar numerieke eigenschappen, zoals reistijd, werkdruk, deadline-urgentie en beschikbaarheid van skills. Zorg dat features onderscheid kunnen maken tussen acties.
+
+Feature
+Betekenis
+Berekening
+Bias
+Constante basiswaarde
+1
+Availability
+Beschikbaarheid responders
+Aandeel vrije, on-duty responders
+Workload
+Drukte van het systeem
+Genormaliseerd aantal open incidenten
+Travel time
+Bereikbaarheid incidenten
+Gemiddelde geschatte reistijd van geschikte responders
+Urgency
+Hoe dringend incidenten zijn
+Aandeel incidenten dicht bij hun deadline
+Skill coverage
+Beschikbaarheid van vereiste skills
+Aandeel incidenten waarvoor alle skills beschikbaar zijn
+Time
+Moment van de dag
+Tijdstip gedeeld door 86.400
+
+
+Normaliseer de features waar mogelijk tussen 0 en 1, zodat bijvoorbeeld reistijd niet automatisch veel meer invloed heeft dan skill coverage door het verschil in numerieke schaal.
+Belangrijk: gebruik voor iedere action een eigen groep weights. Anders krijgen alle drie de strategieen dezelfde Q-waarde wanneer ze dezelfde state-features gebruiken.
+Je krijgt dus 7 features * 3 actions = 21 leerbare weights. Wiskundig komt dit overeen met de feature-based linear Q-function uit slides 26-29, waarbij de features afhankelijk zijn van de state en de action
+
+
+4. Reward function: Bepalen welk gedrag je wilt belonen en bestraffen. Begin eenvoudig met positieve rewards voor tijdig opgeloste incidenten en negatieve rewards voor gemiste deadlines.
+
+Gebeurtenis
+Reward
+Incident haalt deadline
++1
+Incident mist deadline
+-1
+Geen van beide
+0
+
+De totale reward tussen twee beslissingsmomenten wordt:
+
+r=Ngehaald-Ngemist
+
+Belangrijk hierbij:
+Een incident mag slechts een keer een reward veroorzaken.
+Bij een incident met meerdere responders telt het volledige team als een incident.
+Een deadline is gehaald wanneer alle vereiste skills tijdig ter plaatse zijn.
+Incidenten die aan het einde van de simulatie onafgehandeld blijven, krijgen eveneens een negatieve reward.
+
+5. Decision moments: Bepalen wanneer de RL-agent een nieuwe actie mag kiezen, bijvoorbeeld telkens wanneer de allocator wordt aangeroepen.
+
+Er zijn drie bestaande beslissingsmomenten:
+Een nieuw incident verschijnt.
+Een responder komt vrij terwijl er incidenten wachten.
+Een shift begint terwijl er incidenten wachten.
+Op deze momenten wordt je allocator aangeroepen. Hier zou ik ook de RL-agent een action laten kiezen.
+
+
+6. Learning updates: Bepalen wanneer je de weights gaat updaten. Dit gebeurt wanneer je de reward en de volgende state hebt ontvangen.
+
+We voeren een update uit telkens wanneer we de volgende state en de reward hebben ontvangen.
+=r+a'Q(s',a')-Q(s,a)
+wiwi+fi(s,a)
+Ook wanneer de reward 0 is, moeten we de weights updaten. Het systeem kan namelijk ook leren uit de verwachte toekomstige rewards.
+Bij het einde van een episode is er geen toekomstige state meer waarvan we een reward verwachten. De toekomstige Q-waarde wordt dan 0
+
+
+7. Hyperparameters: Startwaarden bepalen voor de learning rate (alpha), discount factor (gamma), exploration rate (epsilon) en de geleidelijke afname van epsilon.
+
+Parameter
+Startwaarde
+Betekenis
+alpha
+0.01
+Learning rate
+gamma
+0.90
+Discount factor per beslissingsstap
+epsilon
+0.30
+Initiele exploration
+Minimum epsilon
+0.05
+Minimale exploration
+Epsilon decay
+0.98
+Vermenigvuldiging van epsilon na iedere episode
+Initiele weights
+0.0
+Beginnen zonder geleerde kennis
+
+
+
+8. Training: Bepalen hoeveel scenario's je genereert en hoeveel episodes je uitvoert. Een gesimuleerde dag kan een episode zijn.
+
+We gebruiken de standaard 120 gegenereerde dagen uit de opdracht.
+Dataset
+Aantal dagen
+Doel
+Training
+96
+Weights leren
+Validation
+24
+Model evalueren
+Totaal
+120
+
+
+
+Een gesimuleerde dag is een episode.
+Na iedere episode resetten we de simulatie, maar behouden we de geleerde RL-weights. Vervolgens verlagen we epsilon en starten we de volgende episode.
+Na de training slaan we de geleerde weights en hyperparameters op in bijvoorbeeld rl_model.json.
+
+9. Evaluatie: De geleerde weights vastzetten, exploration uitschakelen en het RL-systeem vergelijken met je huidige baseline op ongeziene scenario's
+
+We vergelijken twee systemen op dezelfde 24 ongeziene validation-scenario's:
+Baseline: je huidige systeem met de standaard priority weights.
+RL: je huidige systeem met de getrainde RL-agent.
+Tijdens evaluatie zetten we epsilon op 0 en stoppen we alle learning updates.
+We vergelijken vervolgens:
+Percentage behaalde deadlines.
+Percentage gemiste deadlines.
+Gemiddelde response time.
+Behaalde deadlines per prioriteit.
+Welke actions de RL-agent kiest.
+Verloop van de rewards en weights tijdens training.
+Ook als de resultaten niet verbeteren, kunnen we onderzoeken waarom bepaalde features of actions wel of niet werken.
+Dit is mijn eigen input dat ik naar ai heb gestuurd en dan heb gevraagd om dit nog aan te vullen of te verberetern als niet alles correct is nu ben ik normaal klaar om te gaan codeeren. 
+
+dit is de workflow momenteel dat ik zal implemteren: 
+
+10. Verdere implementatiedetails
+Workload feature
+We normaliseren het aantal openstaande incidenten door dit te delen door 20, met een maximale waarde van 1.
+
+fworkload=Nopen20,1
+Bij 10 openstaande incidenten krijgen we dus een featurewaarde van 0.5. Vanaf 20 incidenten beschouwen we het systeem als zeer druk.
+
+Travel time feature
+We gebruiken de gemiddelde geschatte reistijd van de dichtstbijzijnde geschikte, beschikbare responders naar de openstaande incidenten.
+We gebruiken voorlopig 30 minuten (1800 seconden) als normalisatiegrens.
+
+ftravel=Tgemiddeld1800,1
+
+Urgency feature
+We beschouwen een incident als dringend wanneer er nog maximaal 5 minuten (300 seconden) overblijven tot de deadline.
+
+furgency=NdringendNopen
+Als bijvoorbeeld 3 van de 10 openstaande incidenten dringend zijn, krijgt deze feature een waarde van 0.3.
+
+Ontbrekende gegevens
+Om delingen door nul en ongeldige featurewaarden te vermijden, gebruiken we de volgende regels:
+Situatie
+Oplossing
+Geen openstaande incidenten
+Workload, urgency, travel time en skill coverage = 0
+Geen beschikbare responders
+Availability = 0
+Incident zonder geschikte beschikbare responder
+Genormaliseerde travel time voor dat incident = 1
+Vereiste skills niet beschikbaar
+Incident telt niet mee als gedekt bij skill coverage
+Geen responders on duty
+Availability = 0
+
+Wanneer er geen geldige allocatie mogelijk is, hoeft de RL-agent geen nieuwe allocatiestrategie te kiezen. De simulatie gaat verder tot het volgende relevante event.
+
+Reward tracking
+We houden een set bij met de ID's van incidenten waarvoor al een reward werd gegeven.
+Wanneer een incident zijn deadline haalt of mist, controleren we eerst of het ID al in deze set staat. Indien niet, geven we de reward en voegen we het ID toe aan de set.
+Deze set wordt na iedere episode gereset. De geleerde RL-weights blijven wel behouden.
+Action selection
+Wanneer meerdere actions dezelfde hoogste Q-waarde hebben, kiezen we willekeurig tussen deze actions.
+Dit is vooral belangrijk aan het begin van de training, omdat alle weights op 0 geinitialiseerd worden en alle Q-waarden dus gelijk zijn.
+We gebruiken een vaste random seed zodat onze experimenten reproduceerbaar zijn.
+
+Deadline
+We gebruiken exact dezelfde definitie van een behaalde of gemiste deadline als in onze bestaande simulatie.
+De RL-agent mag geen eigen definitie introduceren. Hierdoor blijven onze rewards consistent met de resultaten waarmee we de baseline en het RL-systeem vergelijken.
+
+Reward accumulation
+Alle rewards die tussen twee beslissingsmomenten ontstaan, worden opgeteld. Bij het volgende beslissingsmoment gebruiken we deze totale reward om de weights te updaten en zetten we de verzamelde reward terug op 0.
+Aan het einde van iedere episode voeren we nog een laatste learning update uit, waarbij de toekomstige Q-waarde gelijk is aan 0.
+
+Overzicht van de gekozen constanten
+Parameter
+Waarde
+Workload-normalisatie
+20 incidenten
+Travel time-normalisatie
+1800 seconden
+Urgency threshold
+300 seconden
+Random seed
+42
+Positieve reward
++1
+Negatieve reward
+-1
+
+
