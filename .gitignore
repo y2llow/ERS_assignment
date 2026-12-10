@@ -2,3 +2,6 @@
 output/
 assignment2_files/Scenarios/
 Days/
+.venv/
+__pycache__/
+.pytest_cache/
