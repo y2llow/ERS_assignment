@@ -2,9 +2,19 @@
 
 from __future__ import annotations
 
+import math
 import random
 
+from src.duty import on_duty, skills
+
 from src.responder_allocator import DEFAULT_PRIORITY_WEIGHTS
+
+
+WORKLOAD_LIMIT = 20
+TRAVEL_TIME_LIMIT = 1800.0
+URGENCY_THRESHOLD = 300.0
+DAY_SECONDS = 86400.0
+_EPS = 1e-9
 
 
 class RLAgent:
@@ -65,4 +75,83 @@ class RLAgent:
                 for feature in self.feature_names
             }
             for action in self.actions
+        }
+
+    @staticmethod
+    def _normalize(value, limit):
+        return max(0.0, min(value / limit, 1.0))
+
+    @staticmethod
+    def _available_responders(responders, now):
+        return [r for r in responders
+                if on_duty(r, now) and r["free_at"] <= now + _EPS]
+
+    def bias_feature(self):
+        return 1.0
+
+    def availability_feature(self, responders, now):
+        duty = [r for r in responders if on_duty(r, now)]
+        if not duty:
+            return 0.0
+        return len(self._available_responders(duty, now)) / len(duty)
+
+    def workload_feature(self, incidents):
+        return self._normalize(len(incidents), WORKLOAD_LIMIT)
+
+    def travel_time_feature(self, incidents, available, planner, now):
+        if not incidents:
+            return 0.0
+
+        total = 0.0
+        route_cache = {}
+        for incident in incidents:
+            required = skills(incident["required_capability"])
+            best = 1.0  # No suitable reachable responder: maximum penalty.
+            for responder in available:
+                if not required & skills(responder["capabilities"]):
+                    continue
+                key = (responder["location"], incident["location"])
+                if key not in route_cache:
+                    route_cache[key] = planner.route(*key, now)
+                route = route_cache[key]
+                if route is not None and math.isfinite(route.travel_time):
+                    best = min(best, self._normalize(
+                        route.travel_time, TRAVEL_TIME_LIMIT))
+            total += best
+        return total / len(incidents)
+
+    def urgency_feature(self, incidents, now):
+        if not incidents:
+            return 0.0
+        urgent = sum(0 <= i["deadline"] - now <= URGENCY_THRESHOLD
+                     for i in incidents)
+        return urgent / len(incidents)
+
+    def skill_coverage_feature(self, incidents, available):
+        if not incidents or not available:
+            return 0.0
+        available_skills = set().union(
+            *(skills(r["capabilities"]) for r in available))
+        covered = sum(skills(i["required_capability"]) <= available_skills
+                      for i in incidents)
+        return covered / len(incidents)
+
+    def time_feature(self, now):
+        return self._normalize(now, DAY_SECONDS)
+
+    def extract_features(self, incidents, responders, planner, now):
+        """Use only released, pending incidents and current responder state."""
+        incidents = [i for i in incidents
+                     if i["timestamp"] <= now + _EPS
+                     and i["deadline"] >= now - _EPS]
+        available = self._available_responders(responders, now)
+        return {
+            "bias": self.bias_feature(),
+            "availability": self.availability_feature(responders, now),
+            "workload": self.workload_feature(incidents),
+            "travel_time": self.travel_time_feature(
+                incidents, available, planner, now),
+            "urgency": self.urgency_feature(incidents, now),
+            "skill_coverage": self.skill_coverage_feature(incidents, available),
+            "time": self.time_feature(now),
         }

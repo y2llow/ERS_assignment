@@ -1,0 +1,99 @@
+from types import SimpleNamespace
+
+import pytest
+
+from src.rl_agent import RLAgent
+
+
+def responder(location='A', capabilities='Medical', free_at=0, shifts=((0, 86400),)):
+    return dict(location=location, capabilities=capabilities,
+                free_at=free_at, shifts=shifts)
+
+
+def incident(location='B', required='Medical', deadline=1000, timestamp=0):
+    return dict(location=location, required_capability=required,
+                deadline=deadline, timestamp=timestamp)
+
+
+class Planner:
+    def __init__(self, routes=None):
+        self.routes = routes or {}
+
+    def route(self, start, goal, now):
+        time = self.routes.get((start, goal))
+        return None if time is None else SimpleNamespace(travel_time=time)
+
+
+def test_bias():
+    assert RLAgent().bias_feature() == 1.0
+
+
+def test_availability():
+    agent = RLAgent()
+    roster = [responder(), responder(free_at=200), responder(shifts=((0, 100),))]
+    assert agent.availability_feature(roster, 100) == 0.5
+    assert agent.availability_feature(roster[2:], 100) == 0.0
+    assert agent.availability_feature(roster[1:2], 100) == 0.0
+    assert agent.availability_feature([], 100) == 0.0
+
+
+def test_workload():
+    agent = RLAgent()
+    assert agent.workload_feature([]) == 0.0
+    assert agent.workload_feature([incident()] * 10) == 0.5
+    assert agent.workload_feature([incident()] * 30) == 1.0
+
+
+def test_travel_time():
+    agent = RLAgent()
+    available = [responder('A'), responder('C'), responder('D', 'Fire')]
+    planner = Planner({('A', 'B'): 900, ('C', 'B'): 450, ('D', 'B'): 1})
+    assert agent.travel_time_feature([incident()], available, planner, 0) == 0.25
+    assert agent.travel_time_feature([incident(), incident('X')], available, planner, 0) == 0.625
+    assert agent.travel_time_feature([incident(required='Police')], available, planner, 0) == 1.0
+    assert agent.travel_time_feature([incident()], [], planner, 0) == 1.0
+    assert agent.travel_time_feature([], available, planner, 0) == 0.0
+    assert agent.travel_time_feature([incident()], available, Planner({('A', 'B'): 3600}), 0) == 1.0
+
+
+def test_urgency():
+    agent = RLAgent()
+    incidents = [incident(deadline=100), incident(deadline=400), incident(deadline=401)]
+    assert agent.urgency_feature(incidents, 100) == pytest.approx(2 / 3)
+    assert agent.urgency_feature([], 100) == 0.0
+
+
+def test_skill_coverage():
+    agent = RLAgent()
+    available = [responder(), responder(capabilities='Fire;Police')]
+    incidents = [incident(required='Medical;Fire'), incident(required='Medical;Rescue')]
+    assert agent.skill_coverage_feature(incidents, available) == 0.5
+    assert agent.skill_coverage_feature(incidents, []) == 0.0
+    assert agent.skill_coverage_feature([], available) == 0.0
+
+
+def test_time():
+    agent = RLAgent()
+    assert agent.time_feature(43200) == 0.5
+    assert agent.time_feature(90000) == 1.0
+    assert agent.time_feature(-1) == 0.0
+
+
+def test_extract_features():
+    agent = RLAgent()
+    roster = [responder(), responder('C', 'Fire', free_at=500),
+              responder('D', 'Police', shifts=((0, 100),))]
+    incidents = [incident(required='Medical;Fire', deadline=400),
+                 incident(timestamp=101), incident(deadline=99)]
+    features = agent.extract_features(incidents, roster, Planner({('A', 'B'): 900}), 100)
+    assert features == pytest.approx(dict(bias=1, availability=0.5,
+        workload=0.05, travel_time=0.5, urgency=1, skill_coverage=0,
+        time=100 / 86400))
+    assert tuple(features) == agent.feature_names
+    assert all(0 <= value <= 1 for value in features.values())
+
+
+def test_empty_state():
+    features = RLAgent().extract_features([], [], Planner(), 0)
+    assert features['bias'] == 1.0
+    assert all(value == 0.0 for name, value in features.items() if name != 'bias')
