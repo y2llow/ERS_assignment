@@ -5,3 +5,7 @@ Days/
 .venv/
 __pycache__/
 .pytest_cache/
+
+# Additional generated scenario batch and OS metadata
+assignment2_files/Scenarios1/
+.DS_Store
