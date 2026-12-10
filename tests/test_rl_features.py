@@ -131,3 +131,53 @@ def test_invalid_action_and_missing_feature():
     del features["time"]
     with pytest.raises(KeyError):
         agent.get_q_value(features, "A0")
+
+"""Tests for epsilon-greedy action selection."""
+
+
+def make_features(agent):
+    features = dict.fromkeys(agent.feature_names, 0.0)
+    features['bias'] = 1.0
+    return features
+
+
+def test_exploitation():
+    agent = RLAgent(epsilon=0.0)
+    agent.weights['A1']['bias'] = 2.0
+    features = make_features(agent)
+    assert all(agent.select_action(features) == 'A1' for _ in range(30))
+
+
+def test_exploration():
+    agent = RLAgent(epsilon=1.0)
+    agent.weights['A1']['bias'] = 2.0
+    features = make_features(agent)
+    assert {agent.select_action(features) for _ in range(100)} == set(agent.actions)
+
+
+def test_tie_breaking():
+    agent = RLAgent(epsilon=0.0)
+    agent.weights['A0']['bias'] = -1.0
+    features = make_features(agent)
+    assert {agent.select_action(features) for _ in range(100)} == {'A1', 'A2'}
+
+
+def test_evaluation():
+    agent = RLAgent(epsilon=1.0)
+    agent.weights['A2']['bias'] = 2.0
+    features = make_features(agent)
+    before = {action: weights.copy() for action, weights in agent.weights.items()}
+    assert all(agent.select_action(features, training=False) == 'A2' for _ in range(30))
+    assert agent.epsilon == 1.0
+    assert agent.weights == before
+
+
+def test_reproducibility():
+    a = RLAgent(seed=42)
+    b = RLAgent(seed=42)
+    features = make_features(a)
+    a.weights['A1']['bias'] = b.weights['A1']['bias'] = 1.0
+    assert [a.select_action(features) for _ in range(100)] == [
+        b.select_action(features) for _ in range(100)
+    ]
+

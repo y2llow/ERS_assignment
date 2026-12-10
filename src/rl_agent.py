@@ -169,3 +169,16 @@ class RLAgent:
             action: self.get_q_value(features, action)
             for action in self.actions
         }
+
+    def select_action(self, features, training=True):
+        """Select an action using epsilon-greedy; evaluation is greedy."""
+        if training and self.rng.random() < self.epsilon:
+            return self.rng.choice(list(self.actions))
+
+        q_values = self.get_q_values(features)
+        best_value = max(q_values.values())
+        best_actions = [
+            action for action, value in q_values.items()
+            if value == best_value
+        ]
+        return self.rng.choice(best_actions)
