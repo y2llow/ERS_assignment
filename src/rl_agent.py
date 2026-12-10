@@ -14,6 +14,8 @@ WORKLOAD_LIMIT = 20
 TRAVEL_TIME_LIMIT = 1800.0
 URGENCY_THRESHOLD = 300.0
 DAY_SECONDS = 86400.0
+REWARD_MET = 1.0
+REWARD_MISSED = -1.0
 _EPS = 1e-9
 
 
@@ -35,6 +37,9 @@ class RLAgent:
         self.epsilon = epsilon
         self.epsilon_min = epsilon_min
         self.epsilon_decay = epsilon_decay
+
+        # Reward tracking for the current episode
+        self.reset_reward_tracking()
 
         # Reproducible random generator
         self.seed = seed
@@ -182,3 +187,26 @@ class RLAgent:
             if value == best_value
         ]
         return self.rng.choice(best_actions)
+
+    def record_reward(self, incident_id, deadline_met):
+        """Record one final outcome per incident, not per responder."""
+        if incident_id in self.rewarded_incidents:
+            return 0.0
+
+        reward = REWARD_MET if deadline_met else REWARD_MISSED
+        self.rewarded_incidents.add(incident_id)
+        self.pending_reward += reward
+        self.episode_reward += reward
+        return reward
+
+    def consume_reward(self):
+        """Return the accumulated reward since the previous consumption."""
+        reward = self.pending_reward
+        self.pending_reward = 0.0
+        return reward
+
+    def reset_reward_tracking(self):
+        """Clear episode-specific rewards without changing learned weights."""
+        self.rewarded_incidents = set()
+        self.pending_reward = 0.0
+        self.episode_reward = 0.0

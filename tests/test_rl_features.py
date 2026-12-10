@@ -181,3 +181,53 @@ def test_reproducibility():
         b.select_action(features) for _ in range(100)
     ]
 
+"""Tests for reward tracking."""
+
+
+def test_positive_and_negative_rewards():
+    agent = RLAgent()
+    assert agent.record_reward("I1", True) == 1.0
+    assert agent.record_reward("I2", False) == -1.0
+    assert agent.episode_reward == 0.0
+
+
+def test_duplicate_incident():
+    agent = RLAgent()
+    assert agent.record_reward("I1", True) == 1.0
+    assert agent.record_reward("I1", True) == 0.0
+    assert agent.record_reward("I1", False) == 0.0
+    assert agent.consume_reward() == 1.0
+    assert agent.record_reward("I1", True) == 0.0
+
+
+def test_reward_accumulation():
+    agent = RLAgent()
+    agent.record_reward("I1", True)
+    agent.record_reward("I2", True)
+    agent.record_reward("I3", False)
+    assert agent.consume_reward() == 1.0
+    assert agent.consume_reward() == 0.0
+    assert agent.episode_reward == 1.0
+    agent.record_reward("I4", False)
+    assert agent.consume_reward() == -1.0
+    assert agent.episode_reward == 0.0
+
+
+def test_empty_reward():
+    agent = RLAgent()
+    assert agent.consume_reward() == 0.0
+    assert agent.episode_reward == 0.0
+
+
+def test_reset_preserves_learning():
+    agent = RLAgent()
+    agent.weights["A0"]["bias"] = 0.5
+    agent.epsilon = 0.15
+    agent.record_reward("I1", False)
+    agent.reset_reward_tracking()
+    assert agent.rewarded_incidents == set()
+    assert agent.pending_reward == 0.0
+    assert agent.episode_reward == 0.0
+    assert agent.weights["A0"]["bias"] == 0.5
+    assert agent.epsilon == 0.15
+    assert agent.record_reward("I1", True) == 1.0
