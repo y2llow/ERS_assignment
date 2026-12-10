@@ -92,6 +92,8 @@ class TrafficModel:
         self._probs = probabilities
         self._step_seconds = step_seconds
         self._multipliers = dict(multipliers or TRAFFIC_MULTIPLIER)
+        self._chains: dict[RoadKey, list[Distribution]] = {}
+        self._mult_cache: dict[tuple[str, str, int], float] = {}
 
     @classmethod
     def from_scenario(cls, data) -> "TrafficModel":
@@ -102,18 +104,35 @@ class TrafficModel:
         }
         return cls(filtered, data.traffic_probabilities)
 
+    def _belief_after(self, start: str, end: str, steps: int) -> Distribution:
+        """Belief after `steps` transitions; every step is computed once per road and cached."""
+        key = (start, end)
+        chain = self._chains.get(key)
+        if chain is None:
+            base = self._filtered.get(key)
+            if base is None:
+                base = {s: self._probs["initial"][s] for s in LEVELS}
+            chain = self._chains[key] = [dict(base)]
+        transition = self._probs["transition"]
+        while len(chain) <= steps:
+            current = chain[-1]
+            chain.append({s: sum(current[p] * transition[p][s] for p in LEVELS) for s in LEVELS})
+        return chain[steps]
+
     def get(self, start: str, end: str, horizon: float = 0.0) -> Distribution:
         """P(traffic level) for the road, `horizon` seconds after time 0."""
-        belief = self._filtered.get((start, end))
-        if belief is None:
-            belief = {s: self._probs["initial"][s] for s in LEVELS}
         steps = int(round(max(0.0, horizon) / self._step_seconds))
-        return predict(belief, steps, self._probs)
+        return _normalise(dict(self._belief_after(start, end, steps)))
 
     def expected_multiplier(self, start: str, end: str, horizon: float = 0.0) -> float:
-        """E[travel-time multiplier] caused by traffic."""
-        dist = self.get(start, end, horizon)
-        return sum(dist[s] * self._multipliers[s] for s in LEVELS)
+        """E[travel-time multiplier] caused by traffic (cached per road and step)."""
+        steps = int(round(max(0.0, horizon) / self._step_seconds))
+        key = (start, end, steps)
+        value = self._mult_cache.get(key)
+        if value is None:
+            dist = _normalise(dict(self._belief_after(start, end, steps)))
+            value = self._mult_cache[key] = sum(dist[s] * self._multipliers[s] for s in LEVELS)
+        return value
 
     def has_history(self, start: str, end: str) -> bool:
         return (start, end) in self._filtered

@@ -465,5 +465,13 @@ def load_scenario(scenario_dir: str | Path, incidents_path=None) -> ScenarioData
             if rid not in roster or not 0 <= start < end:
                 raise ScenarioDataError(f"Invalid shift: {row}")
             roster[rid]["shifts"].append((start, end))
+        for r in roster.values():                      # merge touching/overlapping intervals
+            merged = []
+            for a, b in sorted(r["shifts"]):
+                if merged and a <= merged[-1][1]:
+                    merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+                else:
+                    merged.append((a, b))
+            r["shifts"] = merged
     _validate_references(data)
     return data
