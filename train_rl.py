@@ -66,6 +66,7 @@ def train(scenarios_dir, output, agent, limit=None):
             print(f"Episode {episode}/{len(paths)} ({path.name}): "
                   f"reward={result.episode_reward}, epsilon={epsilon_used:.4f}, "
                   f"deadlines={stats.deadlines_met}/{stats.incidents_total}", flush=True)
+    agent.save_model(output / "rl_model.json")
     return history
 
 

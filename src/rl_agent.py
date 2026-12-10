@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import math
 import random
+from pathlib import Path
 
 from src.duty import on_duty, skills
 
@@ -237,3 +239,73 @@ class RLAgent:
         self.epsilon = max(self.epsilon_min,
                            self.epsilon * self.epsilon_decay)
         return self.epsilon
+
+    @staticmethod
+    def _model_config():
+        return {
+            "normalization": {
+                "workload_limit": WORKLOAD_LIMIT,
+                "travel_time_limit": TRAVEL_TIME_LIMIT,
+                "urgency_threshold": URGENCY_THRESHOLD,
+                "day_seconds": DAY_SECONDS,
+            },
+            "rewards": {"met": REWARD_MET, "missed": REWARD_MISSED},
+        }
+
+    def save_model(self, path):
+        """Save the learned policy and its configuration as JSON."""
+        model = {
+            "version": 1,
+            "hyperparameters": {
+                name: getattr(self, name)
+                for name in ("alpha", "gamma", "epsilon", "epsilon_min",
+                             "epsilon_decay", "seed")
+            },
+            "feature_names": list(self.feature_names),
+            "actions": self.actions,
+            "weights": self.weights,
+            **self._model_config(),
+        }
+        path = Path(path)
+        content = json.dumps(model, indent=2, allow_nan=False) + "\n"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+    @classmethod
+    def load_model(cls, path):
+        """Load a compatible policy with fresh episode tracking and RNG."""
+        model = json.loads(Path(path).read_text(encoding="utf-8"))
+        if not isinstance(model, dict) or model.get("version") != 1:
+            raise ValueError("Unsupported model version")
+
+        params = model.get("hyperparameters")
+        names = {"alpha", "gamma", "epsilon", "epsilon_min", "epsilon_decay", "seed"}
+        if not isinstance(params, dict) or set(params) != names:
+            raise ValueError("Invalid hyperparameters")
+        if type(params["seed"]) is not int:
+            raise ValueError("Invalid seed")
+        for name in names - {"seed"}:
+            value = params[name]
+            if type(value) not in (int, float) or not 0 <= value <= 1:
+                raise ValueError(f"Invalid hyperparameter: {name}")
+
+        agent = cls(**params)
+        if model.get("feature_names") != list(agent.feature_names):
+            raise ValueError("Incompatible feature names")
+        if model.get("actions") != agent.actions:
+            raise ValueError("Incompatible allocation strategies")
+        for name, value in agent._model_config().items():
+            if model.get(name) != value:
+                raise ValueError(f"Incompatible model configuration: {name}")
+
+        weights = model.get("weights")
+        if not isinstance(weights, dict) or set(weights) != set(agent.actions):
+            raise ValueError("Invalid action weights")
+        for action, values in weights.items():
+            if not isinstance(values, dict) or set(values) != set(agent.feature_names):
+                raise ValueError(f"Invalid feature weights for {action}")
+            if any(type(w) not in (int, float) or not math.isfinite(w)
+                   for w in values.values()):
+                raise ValueError(f"Non-finite or invalid weight for {action}")
+        agent.weights = weights
+        return agent
