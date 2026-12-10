@@ -28,9 +28,11 @@ only responders that are free at the decision moment are assigned).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from heapq import heappush, heappop
 from typing import Any
 
 from src.responder_allocator import Assignment, Unassigned, allocate
+from src.rl_agent import RLAgent
 
 DEADLINE_PASSED = "deadline_passed"
 _EPS = 1e-9
@@ -42,12 +44,18 @@ class SimulationResult:
     unhandled: list[Unassigned]         # incident id + reason
     rounds: int                         # number of allocation rounds
     log: list[str] = field(default_factory=list)
+    episode_reward: float | None = None
+    action_counts: dict[str, int] = field(default_factory=dict)
 
 
-def run_simulation(data, planner, priority_weights=None) -> SimulationResult:
+def run_simulation(data, planner, priority_weights=None, *,
+                   rl_agent: RLAgent | None = None,
+                   training: bool = True) -> SimulationResult:
     """Simulate the whole incident stream of one scenario.
 
     `data` needs `.responders` and `.incidents` (see data_loader.ScenarioData).
+    Without an RL agent, use the original fixed priority weights.
+    With an RL agent, select weights only for feasible allocation rounds.
     """
     responders = [
         dict(r, location=r["start_location"], free_at=float(r["time_until_available"]))
@@ -65,7 +73,38 @@ def run_simulation(data, planner, priority_weights=None) -> SimulationResult:
     next_index = 0
     now = 0.0
 
+    previous_features = None
+    previous_action = None
+    action_counts = {}
+    # Outcomes of dispatched teams become observable at their last arrival.
+    arrivals = []
+    if rl_agent is not None:
+        rl_agent.reset_reward_tracking()
+        action_counts = dict.fromkeys(rl_agent.actions, 0)
+
+    def collect_arrivals(until):
+        if rl_agent is not None:
+            while arrivals and arrivals[0][0] <= until + _EPS:
+                _, incident_id, met = heappop(arrivals)
+                rl_agent.record_reward(incident_id, met)
+
+    def select_priority_weights():
+        nonlocal previous_features, previous_action
+        features = rl_agent.extract_features(
+            list(pending.values()), responders, planner, now)
+        reward = rl_agent.consume_reward()
+        if previous_action is not None:
+            rl_agent.update(previous_features, previous_action, reward,
+                            next_features=features, training=training)
+        # Before the first action, rewards belong to no transition.
+        action = rl_agent.select_action(features, training=training)
+        previous_features = features.copy()
+        previous_action = action
+        action_counts[action] += 1
+        return rl_agent.actions[action]
+
     while True:
+        collect_arrivals(now)
         # 1. reveal incidents that are known now
         while next_index < len(incidents) and incidents[next_index]["timestamp"] <= now + _EPS:
             incident = incidents[next_index]
@@ -82,11 +121,27 @@ def run_simulation(data, planner, priority_weights=None) -> SimulationResult:
             unhandled.append(Unassigned(incident_id, reason))
             log.append(f"t={now:g}: {incident_id} unhandled, deadline "
                        f"{pending[incident_id]['deadline']:g} passed ({reason})")
+            if rl_agent is not None:
+                rl_agent.record_reward(incident_id, False)
             del pending[incident_id]
 
         # 3 + 4. allocate and update responder state
         if pending:
-            result = allocate(list(pending.values()), responders, planner, now, priority_weights)
+            if rl_agent is None:
+                result = allocate(list(pending.values()), responders, planner, now, priority_weights)
+            else:
+                result = allocate(list(pending.values()), responders, planner, now,
+                                  priority_selector=select_priority_weights)
+                # The allocator guarantees complete, feasible teams. Group their
+                # arrivals to reward each incident exactly once, at team arrival.
+                last_arrivals = {}
+                for a in result.assignments:
+                    last_arrivals[a.incident_id] = max(
+                        last_arrivals.get(a.incident_id, a.arrival_time), a.arrival_time)
+                for iid, arrival in last_arrivals.items():
+                    met = arrival <= by_id[iid]["deadline"] + _EPS
+                    heappush(arrivals, (arrival, iid, met))
+                collect_arrivals(now)
             rounds += 1
             for a in result.assignments:
                 responder = next(r for r in responders if r["responder_id"] == a.responder_id)
@@ -116,4 +171,17 @@ def run_simulation(data, planner, priority_weights=None) -> SimulationResult:
         unhandled.append(Unassigned(incident_id, reason))
         log.append(f"end: {incident_id} stays unhandled ({reason})")
 
-    return SimulationResult(assignments, unhandled, rounds, log)
+    if rl_agent is not None:
+        # The baseline stops once no further allocation is possible, even if
+        # dispatched teams are still travelling. Observe their final outcomes.
+        collect_arrivals(float("inf"))
+        for incident_id in pending:
+            rl_agent.record_reward(incident_id, False)
+        reward = rl_agent.consume_reward()
+        if previous_action is not None:
+            rl_agent.update(previous_features, previous_action, reward,
+                            terminal=True, training=training)
+
+    return SimulationResult(assignments, unhandled, rounds, log,
+                            rl_agent.episode_reward if rl_agent is not None else None,
+                            action_counts)

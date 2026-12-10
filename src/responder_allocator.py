@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
 from itertools import combinations
 from src.duty import skills, on_duty, covers_shift
 
@@ -79,6 +79,8 @@ def allocate(
     now: float,
     priority_weights: dict[str, float] | None = None,
     max_nodes: int = DEFAULT_MAX_NODES,
+    *,
+    priority_selector: Callable[[], dict[str, float]] | None = None,
 ) -> AllocationResult:
     weights = dict(DEFAULT_PRIORITY_WEIGHTS)
     if priority_weights:
@@ -133,6 +135,11 @@ def allocate(
             options[iid] = sorted(teams, key=lambda t: (t.response_time, len(t.ids), sorted(t.ids)))
         else:
             unassigned[iid] = ALL_BUSY if found else (TOO_LATE if any_route else UNREACHABLE)
+
+    # Select a strategy only when at least one feasible team exists.
+    # Priority weights affect the search objective, not the hard constraints.
+    if options and priority_selector is not None:
+        weights.update(priority_selector())
 
     # ---- search: variable ordering
     by_id = {i["incident_id"]: i for i in incidents}
