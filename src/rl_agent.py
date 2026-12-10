@@ -231,3 +231,9 @@ class RLAgent:
                 self.alpha * difference * features[feature]
             )
         return difference
+
+    def decay_epsilon(self):
+        """Reduce exploration after one training episode."""
+        self.epsilon = max(self.epsilon_min,
+                           self.epsilon * self.epsilon_decay)
+        return self.epsilon
