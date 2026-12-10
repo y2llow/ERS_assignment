@@ -155,3 +155,17 @@ class RLAgent:
             "skill_coverage": self.skill_coverage_feature(incidents, available),
             "time": self.time_feature(now),
         }
+
+    def get_q_value(self, features, action):
+        """Return the linear Q-value for one allocation strategy."""
+        return sum(
+            self.weights[action][feature] * features[feature]
+            for feature in self.feature_names
+        )
+
+    def get_q_values(self, features):
+        """Return the Q-values for all allocation strategies."""
+        return {
+            action: self.get_q_value(features, action)
+            for action in self.actions
+        }

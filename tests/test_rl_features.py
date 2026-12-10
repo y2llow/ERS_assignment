@@ -97,3 +97,37 @@ def test_empty_state():
     features = RLAgent().extract_features([], [], Planner(), 0)
     assert features['bias'] == 1.0
     assert all(value == 0.0 for name, value in features.items() if name != 'bias')
+
+"""Tests for the linear Q-value function."""
+
+def test_initial_q_values():
+    agent = RLAgent()
+    features = dict.fromkeys(agent.feature_names, 0.5)
+    features["bias"] = 1.0
+    assert agent.get_q_values(features) == {"A0": 0.0, "A1": 0.0, "A2": 0.0}
+
+
+def test_weighted_q_value():
+    agent = RLAgent()
+    features = dict(zip(agent.feature_names, [1.0, 0.5, 0.25, 0.6, 0.4, 0.8, 0.5]))
+    agent.weights["A1"].update(dict(zip(agent.feature_names, [0.2, 0.4, -0.8, -0.5, 1.0, 0.5, 0.2])))
+    assert agent.get_q_value(features, "A1") == pytest.approx(0.8)
+    assert agent.get_q_values(features) == pytest.approx({"A0": 0.0, "A1": 0.8, "A2": 0.0})
+
+
+def test_negative_q_value():
+    agent = RLAgent()
+    features = dict.fromkeys(agent.feature_names, 0.0)
+    features["bias"] = 1.0
+    agent.weights["A2"]["bias"] = -2.0
+    assert agent.get_q_value(features, "A2") == -2.0
+
+
+def test_invalid_action_and_missing_feature():
+    agent = RLAgent()
+    features = dict.fromkeys(agent.feature_names, 1.0)
+    with pytest.raises(KeyError):
+        agent.get_q_value(features, "A3")
+    del features["time"]
+    with pytest.raises(KeyError):
+        agent.get_q_value(features, "A0")
