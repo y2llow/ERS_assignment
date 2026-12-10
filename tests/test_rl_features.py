@@ -231,3 +231,64 @@ def test_reset_preserves_learning():
     assert agent.weights["A0"]["bias"] == 0.5
     assert agent.epsilon == 0.15
     assert agent.record_reward("I1", True) == 1.0
+
+"""Tests for approximate Q-learning updates."""
+from copy import deepcopy
+
+def features(agent, workload=0.0):
+    result = dict.fromkeys(agent.feature_names, 0.0)
+    result.update(bias=1.0, workload=workload)
+    return result
+
+def test_positive_reward():
+    agent = RLAgent()
+    state = features(agent, 0.5)
+    delta = agent.update(state, "A0", 1.0, state)
+    assert delta == pytest.approx(1.0)
+    assert agent.weights["A0"]["bias"] == pytest.approx(0.01)
+    assert agent.weights["A0"]["workload"] == pytest.approx(0.005)
+    assert agent.weights["A0"]["time"] == 0.0
+    for action in ("A1", "A2"):
+        assert all(w == 0.0 for w in agent.weights[action].values())
+
+def test_negative_reward():
+    agent = RLAgent()
+    state = features(agent)
+    assert agent.update(state, "A1", -1.0, state) == -1.0
+    assert agent.weights["A1"]["bias"] == pytest.approx(-0.01)
+
+def test_zero_reward_bootstraps_from_best_next_action():
+    agent = RLAgent()
+    state = features(agent, 0.5)
+    next_state = features(agent, 1.0)
+    agent.weights["A0"]["bias"] = 0.2
+    agent.weights["A1"]["workload"] = 1.0
+    agent.weights["A2"]["bias"] = 0.4
+    delta = agent.update(state, "A0", 0.0, next_state)
+    assert delta == pytest.approx(0.7)
+    assert agent.weights["A0"]["bias"] == pytest.approx(0.207)
+    assert agent.weights["A0"]["workload"] == pytest.approx(0.0035)
+
+def test_terminal_update():
+    agent = RLAgent()
+    state = features(agent)
+    agent.weights["A0"]["bias"] = 0.5
+    agent.weights["A1"]["bias"] = 10.0
+    delta = agent.update(state, "A0", -1.0, terminal=True)
+    assert delta == pytest.approx(-1.5)
+    assert agent.weights["A0"]["bias"] == pytest.approx(0.485)
+
+def test_evaluation_does_not_learn():
+    agent = RLAgent()
+    state = features(agent)
+    before = deepcopy(agent.weights)
+    assert agent.update(state, "A0", 1.0, state, training=False) is None
+    assert agent.weights == before
+
+def test_missing_next_features():
+    agent = RLAgent()
+    before = deepcopy(agent.weights)
+    with pytest.raises(ValueError):
+        agent.update(features(agent), "A0", 1.0)
+    assert agent.weights == before
+

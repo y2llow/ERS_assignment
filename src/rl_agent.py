@@ -210,3 +210,24 @@ class RLAgent:
         self.rewarded_incidents = set()
         self.pending_reward = 0.0
         self.episode_reward = 0.0
+
+    def update(self, features, action, reward, next_features=None,
+               terminal=False, training=True):
+        """Apply one approximate Q-learning update; return the TD error."""
+        if not training:
+            return None
+
+        current_q = self.get_q_value(features, action)
+        if terminal:
+            next_q = 0.0
+        else:
+            if next_features is None:
+                raise ValueError("next_features required for non-terminal update")
+            next_q = max(self.get_q_values(next_features).values())
+
+        difference = reward + self.gamma * next_q - current_q
+        for feature in self.feature_names:
+            self.weights[action][feature] += (
+                self.alpha * difference * features[feature]
+            )
+        return difference
