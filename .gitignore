@@ -1,11 +1,16 @@
-.idea/
-output/
-assignment2_files/Scenarios/
-Days/
+# Local environment and caches
 .venv/
+.idea/
 __pycache__/
 .pytest_cache/
-
-# Additional generated scenario batch and OS metadata
-assignment2_files/Scenarios1/
 .DS_Store
+
+# Generated files; keep archived experiments and their saved models
+/output/*
+!/output/experiments/
+
+# Legacy generated-data paths
+/Scenarios/
+/Days/
+/assignment2_files/Scenarios/
+/assignment2_files/Scenarios1/

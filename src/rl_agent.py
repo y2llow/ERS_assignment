@@ -28,10 +28,10 @@ class RLAgent:
         self,
         alpha: float = 0.01,
         gamma: float = 0.90,
-        epsilon: float = 0.30,
+        epsilon: float = 0.90,
         epsilon_min: float = 0.05,
-        epsilon_decay: float = 0.98,
-        seed: int = 42,
+        epsilon_decay: float = 0.999,
+        seed: int = 41,
     ):
         # Hyperparameters
         self.alpha = alpha

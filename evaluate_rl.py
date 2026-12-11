@@ -130,7 +130,7 @@ def evaluate(scenarios_dir, model, output, limit=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--scenarios', default='assignment2_files/Scenarios')
+    parser.add_argument('--scenarios', default='output/scenarios')
     parser.add_argument('--model', default='output/rl_training/rl_model.json')
     parser.add_argument('--output', default='output/rl_evaluation')
     parser.add_argument('--limit', type=int)

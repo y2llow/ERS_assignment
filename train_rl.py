@@ -72,12 +72,25 @@ def train(scenarios_dir, output, agent, limit=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scenarios", default="assignment2_files/Scenarios")
+    parser.add_argument("--scenarios", default="output/scenarios")
     parser.add_argument("--output", default="output/rl_training")
     parser.add_argument("--limit", type=int, help="Train on only the first N training days")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--epsilon", type=float,
+                        help="Override the initial exploration rate")
+    parser.add_argument("--epsilon-decay", type=float,
+                        help="Override the exploration multiplier per episode")
     args = parser.parse_args()
-    train(args.scenarios, args.output, RLAgent(seed=args.seed), args.limit)
+    options = {}
+    if args.epsilon is not None:
+        if not 0 <= args.epsilon <= 1:
+            parser.error("epsilon must be in [0, 1]")
+        options["epsilon"] = args.epsilon
+    if args.epsilon_decay is not None:
+        if not 0 < args.epsilon_decay <= 1:
+            parser.error("epsilon-decay must be in (0, 1]")
+        options["epsilon_decay"] = args.epsilon_decay
+    train(args.scenarios, args.output, RLAgent(seed=args.seed, **options), args.limit)
 
 
 if __name__ == "__main__":
