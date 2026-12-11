@@ -35,7 +35,7 @@ def run_episode(path, agent):
     return result, compute_statistics(data.incidents, result)
 
 
-def train(scenarios_dir, output, agent, limit=None):
+def train(scenarios_dir, output, agent, limit=None, checkpoint_every=25):
     paths = training_paths(scenarios_dir)
     if limit is not None:
         if limit < 1:
@@ -43,6 +43,10 @@ def train(scenarios_dir, output, agent, limit=None):
         paths = paths[:limit]
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
+    if checkpoint_every < 1:
+        raise ValueError("checkpoint_every must be positive")
+    agent.save_model(output / "initial_model.json")
+    (output / "splits.csv").write_bytes((Path(scenarios_dir) / "splits.csv").read_bytes())
     history = []
     with (output / "training_history.jsonl").open("w", encoding="utf-8") as file:
         for episode, path in enumerate(paths, 1):
@@ -63,6 +67,8 @@ def train(scenarios_dir, output, agent, limit=None):
             file.write(json.dumps(row, allow_nan=False) + "\n")
             file.flush()
             history.append(row)
+            if episode % checkpoint_every == 0:
+                agent.save_model(output / "checkpoints" / f"episode_{episode:04d}.json")
             print(f"Episode {episode}/{len(paths)} ({path.name}): "
                   f"reward={result.episode_reward}, epsilon={epsilon_used:.4f}, "
                   f"deadlines={stats.deadlines_met}/{stats.incidents_total}", flush=True)
@@ -80,6 +86,7 @@ def main():
                         help="Override the initial exploration rate")
     parser.add_argument("--epsilon-decay", type=float,
                         help="Override the exploration multiplier per episode")
+    parser.add_argument("--checkpoint-every", type=int, default=25)
     args = parser.parse_args()
     options = {}
     if args.epsilon is not None:
@@ -90,7 +97,7 @@ def main():
         if not 0 < args.epsilon_decay <= 1:
             parser.error("epsilon-decay must be in (0, 1]")
         options["epsilon_decay"] = args.epsilon_decay
-    train(args.scenarios, args.output, RLAgent(seed=args.seed, **options), args.limit)
+    train(args.scenarios, args.output, RLAgent(seed=args.seed, **options), args.limit, args.checkpoint_every)
 
 
 if __name__ == "__main__":

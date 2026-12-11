@@ -8,7 +8,7 @@ from src.rl_agent import RLAgent
 
 
 def test_epsilon_decay():
-    agent = RLAgent()
+    agent = RLAgent(epsilon=0.30, epsilon_decay=0.98)
     assert agent.decay_epsilon() == pytest.approx(0.294)
     for _ in range(95):
         agent.decay_epsilon()
@@ -18,7 +18,7 @@ def test_epsilon_decay():
 def test_training_loop(tmp_path, monkeypatch):
     (tmp_path / "splits.csv").write_text(
         "scenario,split\nScenario1,training\nScenario2,validation\nScenario3,training\n")
-    agent = RLAgent()
+    agent = RLAgent(epsilon=0.30, epsilon_decay=0.98)
     calls = []
 
     def episode(path, current_agent):
@@ -113,3 +113,17 @@ def test_training_saves_model(tmp_path, monkeypatch):
     loaded = RLAgent.load_model(tmp_path / "out" / "rl_model.json")
     assert loaded.weights == agent.weights
     assert loaded.epsilon == agent.epsilon
+
+
+def test_checkpoints(tmp_path, monkeypatch):
+    (tmp_path / 'splits.csv').write_text('scenario,split\nA,training\n')
+    def episode(path, agent):
+        agent.weights['A0']['bias'] = 2
+        return (SimpleNamespace(episode_reward=1, action_counts={'A0': 1}),
+                SimpleNamespace(incidents_total=1, deadlines_met=1, deadlines_met_pct=100, average_response_time=10))
+    monkeypatch.setattr(train_rl, 'run_episode', episode)
+    out = tmp_path / 'out'
+    train_rl.train(tmp_path, out, RLAgent(), checkpoint_every=1)
+    assert RLAgent.load_model(out / 'initial_model.json').weights['A0']['bias'] == 0
+    assert RLAgent.load_model(out / 'checkpoints/episode_0001.json').weights['A0']['bias'] == 2
+    assert (out / 'splits.csv').exists()

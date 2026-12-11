@@ -1,4 +1,4 @@
-"""Compare a frozen RL policy and the baseline on the validation split."""
+"""Compare a frozen RL policy and the baseline on a selected held-out split."""
 import argparse
 import csv
 import json
@@ -15,16 +15,22 @@ from src.statistics import compute_statistics
 from src.rl_agent import RLAgent
 
 
-def validation_paths(scenarios_dir):
+def evaluation_paths(scenarios_dir, split="validation"):
+    if split not in ("validation", "evaluation"):
+        raise ValueError("Expected validation or evaluation split")
     root = Path(scenarios_dir)
     with (root / 'splits.csv').open(newline='', encoding='utf-8-sig') as file:
         rows = list(csv.DictReader(file))
-    paths = [root / r['scenario'] for r in rows if r['split'] == 'validation']
-    training = { (root / r['scenario']).resolve() for r in rows if r['split'] == 'training' }
+    paths = [root / r['scenario'] for r in rows if r['split'] == split]
+    training = { (root / r['scenario']).resolve() for r in rows if r['split'] != split }
     resolved = {p.resolve() for p in paths}
     if not paths or len(resolved) != len(paths) or resolved & training:
-        raise ValueError('Missing, duplicate or overlapping validation scenarios')
+        raise ValueError('Missing, duplicate or overlapping evaluation scenarios')
     return paths
+
+
+def validation_paths(scenarios_dir):
+    return evaluation_paths(scenarios_dir, "validation")
 
 
 def percentage(n, total):
@@ -85,8 +91,8 @@ def aggregate(rows):
             'by_priority': priorities, 'action_counts': dict(actions), 'reward': 2*met-total}
 
 
-def evaluate(scenarios_dir, model, output, limit=None):
-    paths = validation_paths(scenarios_dir)
+def evaluate(scenarios_dir, model, output, limit=None, split="validation"):
+    paths = evaluation_paths(scenarios_dir, split)
     if limit is not None:
         if limit < 1:
             raise ValueError('limit must be positive')
@@ -116,6 +122,7 @@ def evaluate(scenarios_dir, model, output, limit=None):
     summary['scenario_count'] = len(rows)
     summary['model'] = str(model)
     summary['seed'] = agent.seed
+    summary['split'] = split
     (output / 'evaluation_summary.json').write_text(json.dumps(summary, indent=2, allow_nan=False)+'\n', encoding='utf-8')
     (output / 'evaluation_days.json').write_text(json.dumps(rows, indent=2, allow_nan=False)+'\n', encoding='utf-8')
     fields = ['scenario', 'mode', 'total', 'handled', 'met', 'missed', 'met_pct', 'missed_pct', 'average_response_time', 'reward']
@@ -134,8 +141,9 @@ def main():
     parser.add_argument('--model', default='output/rl_training/rl_model.json')
     parser.add_argument('--output', default='output/rl_evaluation')
     parser.add_argument('--limit', type=int)
+    parser.add_argument('--split', choices=['validation', 'evaluation'], default='validation')
     args = parser.parse_args()
-    evaluate(args.scenarios, args.model, args.output, args.limit)
+    evaluate(args.scenarios, args.model, args.output, args.limit, args.split)
 
 
 if __name__ == '__main__':

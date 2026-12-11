@@ -9,9 +9,9 @@ def test_hyperparameters():
 
     assert agent.alpha == 0.01
     assert agent.gamma == 0.90
-    assert agent.epsilon == 0.30
+    assert agent.epsilon == 0.90
     assert agent.epsilon_min == 0.05
-    assert agent.epsilon_decay == 0.98
+    assert agent.epsilon_decay == 0.999
     assert agent.seed == 42
 
 

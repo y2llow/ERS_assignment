@@ -60,3 +60,12 @@ def test_evaluate_frozen(tmp_path, monkeypatch):
     monkeypatch.setattr(ev, 'run_episode', mutate)
     with pytest.raises(RuntimeError, match='Frozen'):
         ev.evaluate(tmp_path, model, tmp_path / 'out')
+
+
+def test_independent_evaluation_paths(tmp_path):
+    manifest = tmp_path / 'splits.csv'
+    manifest.write_text('scenario,split\nA,training\nB,validation\nC,evaluation\n')
+    assert ev.evaluation_paths(tmp_path, 'evaluation') == [tmp_path / 'C']
+    manifest.write_text('scenario,split\nC,validation\nC,evaluation\n')
+    with pytest.raises(ValueError):
+        ev.evaluation_paths(tmp_path, 'evaluation')

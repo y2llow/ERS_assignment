@@ -31,7 +31,7 @@ class RLAgent:
         epsilon: float = 0.90,
         epsilon_min: float = 0.05,
         epsilon_decay: float = 0.999,
-        seed: int = 41,
+        seed: int = 42,
     ):
         # Hyperparameters
         self.alpha = alpha
