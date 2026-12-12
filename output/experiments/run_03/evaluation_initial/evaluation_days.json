@@ -1,0 +1,1462 @@
+[
+  {
+    "scenario": "Scenario241",
+    "baseline": {
+      "total": 411,
+      "handled": 277,
+      "met": 277,
+      "missed": 134,
+      "met_pct": 67.39659367396594,
+      "missed_pct": 32.60340632603406,
+      "average_response_time": 497.685725631615,
+      "by_priority": {
+        "Medium": {
+          "total": 170,
+          "met": 125,
+          "met_pct": 73.52941176470588
+        },
+        "High": {
+          "total": 109,
+          "met": 74,
+          "met_pct": 67.88990825688073
+        },
+        "Critical": {
+          "total": 65,
+          "met": 21,
+          "met_pct": 32.30769230769231
+        },
+        "Low": {
+          "total": 67,
+          "met": 57,
+          "met_pct": 85.07462686567165
+        }
+      },
+      "action_counts": {},
+      "reward": 143
+    },
+    "rl": {
+      "total": 411,
+      "handled": 277,
+      "met": 277,
+      "missed": 134,
+      "met_pct": 67.39659367396594,
+      "missed_pct": 32.60340632603406,
+      "average_response_time": 497.685725631615,
+      "by_priority": {
+        "Medium": {
+          "total": 170,
+          "met": 125,
+          "met_pct": 73.52941176470588
+        },
+        "High": {
+          "total": 109,
+          "met": 74,
+          "met_pct": 67.88990825688073
+        },
+        "Critical": {
+          "total": 65,
+          "met": 21,
+          "met_pct": 32.30769230769231
+        },
+        "Low": {
+          "total": 67,
+          "met": 57,
+          "met_pct": 85.07462686567165
+        }
+      },
+      "action_counts": {
+        "A0": 101,
+        "A1": 76,
+        "A2": 97
+      },
+      "reward": 143
+    }
+  },
+  {
+    "scenario": "Scenario242",
+    "baseline": {
+      "total": 409,
+      "handled": 295,
+      "met": 295,
+      "missed": 114,
+      "met_pct": 72.12713936430318,
+      "missed_pct": 27.87286063569682,
+      "average_response_time": 478.098332161906,
+      "by_priority": {
+        "High": {
+          "total": 131,
+          "met": 82,
+          "met_pct": 62.595419847328245
+        },
+        "Medium": {
+          "total": 152,
+          "met": 123,
+          "met_pct": 80.92105263157895
+        },
+        "Critical": {
+          "total": 49,
+          "met": 22,
+          "met_pct": 44.89795918367347
+        },
+        "Low": {
+          "total": 77,
+          "met": 68,
+          "met_pct": 88.31168831168831
+        }
+      },
+      "action_counts": {},
+      "reward": 181
+    },
+    "rl": {
+      "total": 409,
+      "handled": 295,
+      "met": 295,
+      "missed": 114,
+      "met_pct": 72.12713936430318,
+      "missed_pct": 27.87286063569682,
+      "average_response_time": 478.098332161906,
+      "by_priority": {
+        "High": {
+          "total": 131,
+          "met": 82,
+          "met_pct": 62.595419847328245
+        },
+        "Medium": {
+          "total": 152,
+          "met": 123,
+          "met_pct": 80.92105263157895
+        },
+        "Critical": {
+          "total": 49,
+          "met": 22,
+          "met_pct": 44.89795918367347
+        },
+        "Low": {
+          "total": 77,
+          "met": 68,
+          "met_pct": 88.31168831168831
+        }
+      },
+      "action_counts": {
+        "A0": 105,
+        "A1": 91,
+        "A2": 95
+      },
+      "reward": 181
+    }
+  },
+  {
+    "scenario": "Scenario243",
+    "baseline": {
+      "total": 434,
+      "handled": 315,
+      "met": 315,
+      "missed": 119,
+      "met_pct": 72.58064516129032,
+      "missed_pct": 27.419354838709676,
+      "average_response_time": 506.8854493993876,
+      "by_priority": {
+        "High": {
+          "total": 127,
+          "met": 94,
+          "met_pct": 74.01574803149606
+        },
+        "Low": {
+          "total": 68,
+          "met": 52,
+          "met_pct": 76.47058823529412
+        },
+        "Medium": {
+          "total": 188,
+          "met": 145,
+          "met_pct": 77.12765957446808
+        },
+        "Critical": {
+          "total": 51,
+          "met": 24,
+          "met_pct": 47.05882352941177
+        }
+      },
+      "action_counts": {},
+      "reward": 196
+    },
+    "rl": {
+      "total": 434,
+      "handled": 315,
+      "met": 315,
+      "missed": 119,
+      "met_pct": 72.58064516129032,
+      "missed_pct": 27.419354838709676,
+      "average_response_time": 506.8854493993876,
+      "by_priority": {
+        "High": {
+          "total": 127,
+          "met": 94,
+          "met_pct": 74.01574803149606
+        },
+        "Low": {
+          "total": 68,
+          "met": 52,
+          "met_pct": 76.47058823529412
+        },
+        "Medium": {
+          "total": 188,
+          "met": 145,
+          "met_pct": 77.12765957446808
+        },
+        "Critical": {
+          "total": 51,
+          "met": 24,
+          "met_pct": 47.05882352941177
+        }
+      },
+      "action_counts": {
+        "A0": 91,
+        "A1": 112,
+        "A2": 107
+      },
+      "reward": 196
+    }
+  },
+  {
+    "scenario": "Scenario244",
+    "baseline": {
+      "total": 387,
+      "handled": 278,
+      "met": 278,
+      "missed": 109,
+      "met_pct": 71.83462532299741,
+      "missed_pct": 28.165374677002585,
+      "average_response_time": 493.67185112053954,
+      "by_priority": {
+        "Low": {
+          "total": 88,
+          "met": 68,
+          "met_pct": 77.27272727272727
+        },
+        "Medium": {
+          "total": 131,
+          "met": 111,
+          "met_pct": 84.73282442748092
+        },
+        "High": {
+          "total": 114,
+          "met": 81,
+          "met_pct": 71.05263157894737
+        },
+        "Critical": {
+          "total": 54,
+          "met": 18,
+          "met_pct": 33.333333333333336
+        }
+      },
+      "action_counts": {},
+      "reward": 169
+    },
+    "rl": {
+      "total": 387,
+      "handled": 278,
+      "met": 278,
+      "missed": 109,
+      "met_pct": 71.83462532299741,
+      "missed_pct": 28.165374677002585,
+      "average_response_time": 493.67185112053954,
+      "by_priority": {
+        "Low": {
+          "total": 88,
+          "met": 68,
+          "met_pct": 77.27272727272727
+        },
+        "Medium": {
+          "total": 131,
+          "met": 111,
+          "met_pct": 84.73282442748092
+        },
+        "High": {
+          "total": 114,
+          "met": 81,
+          "met_pct": 71.05263157894737
+        },
+        "Critical": {
+          "total": 54,
+          "met": 18,
+          "met_pct": 33.333333333333336
+        }
+      },
+      "action_counts": {
+        "A0": 84,
+        "A1": 104,
+        "A2": 88
+      },
+      "reward": 169
+    }
+  },
+  {
+    "scenario": "Scenario245",
+    "baseline": {
+      "total": 402,
+      "handled": 300,
+      "met": 300,
+      "missed": 102,
+      "met_pct": 74.6268656716418,
+      "missed_pct": 25.37313432835821,
+      "average_response_time": 491.9383416557674,
+      "by_priority": {
+        "Medium": {
+          "total": 152,
+          "met": 120,
+          "met_pct": 78.94736842105263
+        },
+        "High": {
+          "total": 120,
+          "met": 88,
+          "met_pct": 73.33333333333333
+        },
+        "Low": {
+          "total": 72,
+          "met": 65,
+          "met_pct": 90.27777777777777
+        },
+        "Critical": {
+          "total": 58,
+          "met": 27,
+          "met_pct": 46.55172413793103
+        }
+      },
+      "action_counts": {},
+      "reward": 198
+    },
+    "rl": {
+      "total": 402,
+      "handled": 300,
+      "met": 300,
+      "missed": 102,
+      "met_pct": 74.6268656716418,
+      "missed_pct": 25.37313432835821,
+      "average_response_time": 491.9383416557674,
+      "by_priority": {
+        "Medium": {
+          "total": 152,
+          "met": 120,
+          "met_pct": 78.94736842105263
+        },
+        "High": {
+          "total": 120,
+          "met": 88,
+          "met_pct": 73.33333333333333
+        },
+        "Low": {
+          "total": 72,
+          "met": 65,
+          "met_pct": 90.27777777777777
+        },
+        "Critical": {
+          "total": 58,
+          "met": 27,
+          "met_pct": 46.55172413793103
+        }
+      },
+      "action_counts": {
+        "A0": 85,
+        "A1": 108,
+        "A2": 100
+      },
+      "reward": 198
+    }
+  },
+  {
+    "scenario": "Scenario246",
+    "baseline": {
+      "total": 394,
+      "handled": 275,
+      "met": 275,
+      "missed": 119,
+      "met_pct": 69.79695431472081,
+      "missed_pct": 30.20304568527919,
+      "average_response_time": 514.8108978261146,
+      "by_priority": {
+        "High": {
+          "total": 105,
+          "met": 71,
+          "met_pct": 67.61904761904762
+        },
+        "Medium": {
+          "total": 153,
+          "met": 114,
+          "met_pct": 74.50980392156863
+        },
+        "Low": {
+          "total": 82,
+          "met": 71,
+          "met_pct": 86.58536585365853
+        },
+        "Critical": {
+          "total": 54,
+          "met": 19,
+          "met_pct": 35.18518518518518
+        }
+      },
+      "action_counts": {},
+      "reward": 156
+    },
+    "rl": {
+      "total": 394,
+      "handled": 275,
+      "met": 275,
+      "missed": 119,
+      "met_pct": 69.79695431472081,
+      "missed_pct": 30.20304568527919,
+      "average_response_time": 514.8108978261146,
+      "by_priority": {
+        "High": {
+          "total": 105,
+          "met": 71,
+          "met_pct": 67.61904761904762
+        },
+        "Medium": {
+          "total": 153,
+          "met": 114,
+          "met_pct": 74.50980392156863
+        },
+        "Low": {
+          "total": 82,
+          "met": 71,
+          "met_pct": 86.58536585365853
+        },
+        "Critical": {
+          "total": 54,
+          "met": 19,
+          "met_pct": 35.18518518518518
+        }
+      },
+      "action_counts": {
+        "A0": 92,
+        "A1": 88,
+        "A2": 94
+      },
+      "reward": 156
+    }
+  },
+  {
+    "scenario": "Scenario247",
+    "baseline": {
+      "total": 428,
+      "handled": 300,
+      "met": 300,
+      "missed": 128,
+      "met_pct": 70.09345794392523,
+      "missed_pct": 29.906542056074766,
+      "average_response_time": 547.4335290803451,
+      "by_priority": {
+        "High": {
+          "total": 115,
+          "met": 79,
+          "met_pct": 68.69565217391305
+        },
+        "Critical": {
+          "total": 64,
+          "met": 24,
+          "met_pct": 37.5
+        },
+        "Medium": {
+          "total": 187,
+          "met": 148,
+          "met_pct": 79.14438502673796
+        },
+        "Low": {
+          "total": 62,
+          "met": 49,
+          "met_pct": 79.03225806451613
+        }
+      },
+      "action_counts": {},
+      "reward": 172
+    },
+    "rl": {
+      "total": 428,
+      "handled": 300,
+      "met": 300,
+      "missed": 128,
+      "met_pct": 70.09345794392523,
+      "missed_pct": 29.906542056074766,
+      "average_response_time": 547.4335290803451,
+      "by_priority": {
+        "High": {
+          "total": 115,
+          "met": 79,
+          "met_pct": 68.69565217391305
+        },
+        "Critical": {
+          "total": 64,
+          "met": 24,
+          "met_pct": 37.5
+        },
+        "Medium": {
+          "total": 187,
+          "met": 148,
+          "met_pct": 79.14438502673796
+        },
+        "Low": {
+          "total": 62,
+          "met": 49,
+          "met_pct": 79.03225806451613
+        }
+      },
+      "action_counts": {
+        "A0": 90,
+        "A1": 98,
+        "A2": 104
+      },
+      "reward": 172
+    }
+  },
+  {
+    "scenario": "Scenario248",
+    "baseline": {
+      "total": 406,
+      "handled": 290,
+      "met": 290,
+      "missed": 116,
+      "met_pct": 71.42857142857143,
+      "missed_pct": 28.571428571428573,
+      "average_response_time": 487.55317795581146,
+      "by_priority": {
+        "High": {
+          "total": 121,
+          "met": 85,
+          "met_pct": 70.24793388429752
+        },
+        "Critical": {
+          "total": 62,
+          "met": 19,
+          "met_pct": 30.64516129032258
+        },
+        "Low": {
+          "total": 75,
+          "met": 61,
+          "met_pct": 81.33333333333333
+        },
+        "Medium": {
+          "total": 148,
+          "met": 125,
+          "met_pct": 84.45945945945945
+        }
+      },
+      "action_counts": {},
+      "reward": 174
+    },
+    "rl": {
+      "total": 406,
+      "handled": 289,
+      "met": 289,
+      "missed": 117,
+      "met_pct": 71.18226600985221,
+      "missed_pct": 28.817733990147783,
+      "average_response_time": 487.2290757379177,
+      "by_priority": {
+        "High": {
+          "total": 121,
+          "met": 84,
+          "met_pct": 69.42148760330579
+        },
+        "Critical": {
+          "total": 62,
+          "met": 20,
+          "met_pct": 32.25806451612903
+        },
+        "Low": {
+          "total": 75,
+          "met": 62,
+          "met_pct": 82.66666666666667
+        },
+        "Medium": {
+          "total": 148,
+          "met": 123,
+          "met_pct": 83.10810810810811
+        }
+      },
+      "action_counts": {
+        "A0": 92,
+        "A1": 106,
+        "A2": 88
+      },
+      "reward": 172
+    }
+  },
+  {
+    "scenario": "Scenario249",
+    "baseline": {
+      "total": 404,
+      "handled": 281,
+      "met": 281,
+      "missed": 123,
+      "met_pct": 69.55445544554455,
+      "missed_pct": 30.445544554455445,
+      "average_response_time": 532.8665622953473,
+      "by_priority": {
+        "Medium": {
+          "total": 156,
+          "met": 130,
+          "met_pct": 83.33333333333333
+        },
+        "Critical": {
+          "total": 61,
+          "met": 18,
+          "met_pct": 29.508196721311474
+        },
+        "Low": {
+          "total": 72,
+          "met": 55,
+          "met_pct": 76.38888888888889
+        },
+        "High": {
+          "total": 115,
+          "met": 78,
+          "met_pct": 67.82608695652173
+        }
+      },
+      "action_counts": {},
+      "reward": 158
+    },
+    "rl": {
+      "total": 404,
+      "handled": 281,
+      "met": 281,
+      "missed": 123,
+      "met_pct": 69.55445544554455,
+      "missed_pct": 30.445544554455445,
+      "average_response_time": 534.3062524040417,
+      "by_priority": {
+        "Medium": {
+          "total": 156,
+          "met": 130,
+          "met_pct": 83.33333333333333
+        },
+        "Critical": {
+          "total": 61,
+          "met": 19,
+          "met_pct": 31.147540983606557
+        },
+        "Low": {
+          "total": 72,
+          "met": 55,
+          "met_pct": 76.38888888888889
+        },
+        "High": {
+          "total": 115,
+          "met": 77,
+          "met_pct": 66.95652173913044
+        }
+      },
+      "action_counts": {
+        "A0": 87,
+        "A1": 97,
+        "A2": 92
+      },
+      "reward": 158
+    }
+  },
+  {
+    "scenario": "Scenario250",
+    "baseline": {
+      "total": 419,
+      "handled": 287,
+      "met": 287,
+      "missed": 132,
+      "met_pct": 68.4964200477327,
+      "missed_pct": 31.5035799522673,
+      "average_response_time": 546.4655308822112,
+      "by_priority": {
+        "Medium": {
+          "total": 159,
+          "met": 130,
+          "met_pct": 81.76100628930817
+        },
+        "High": {
+          "total": 114,
+          "met": 75,
+          "met_pct": 65.78947368421052
+        },
+        "Critical": {
+          "total": 62,
+          "met": 14,
+          "met_pct": 22.580645161290324
+        },
+        "Low": {
+          "total": 84,
+          "met": 68,
+          "met_pct": 80.95238095238095
+        }
+      },
+      "action_counts": {},
+      "reward": 155
+    },
+    "rl": {
+      "total": 419,
+      "handled": 287,
+      "met": 287,
+      "missed": 132,
+      "met_pct": 68.4964200477327,
+      "missed_pct": 31.5035799522673,
+      "average_response_time": 546.4655308822112,
+      "by_priority": {
+        "Medium": {
+          "total": 159,
+          "met": 130,
+          "met_pct": 81.76100628930817
+        },
+        "High": {
+          "total": 114,
+          "met": 75,
+          "met_pct": 65.78947368421052
+        },
+        "Critical": {
+          "total": 62,
+          "met": 14,
+          "met_pct": 22.580645161290324
+        },
+        "Low": {
+          "total": 84,
+          "met": 68,
+          "met_pct": 80.95238095238095
+        }
+      },
+      "action_counts": {
+        "A0": 79,
+        "A1": 97,
+        "A2": 106
+      },
+      "reward": 155
+    }
+  },
+  {
+    "scenario": "Scenario251",
+    "baseline": {
+      "total": 403,
+      "handled": 288,
+      "met": 288,
+      "missed": 115,
+      "met_pct": 71.46401985111663,
+      "missed_pct": 28.535980148883375,
+      "average_response_time": 513.9606075399336,
+      "by_priority": {
+        "Low": {
+          "total": 69,
+          "met": 61,
+          "met_pct": 88.40579710144928
+        },
+        "High": {
+          "total": 101,
+          "met": 64,
+          "met_pct": 63.366336633663366
+        },
+        "Medium": {
+          "total": 177,
+          "met": 146,
+          "met_pct": 82.48587570621469
+        },
+        "Critical": {
+          "total": 56,
+          "met": 17,
+          "met_pct": 30.357142857142858
+        }
+      },
+      "action_counts": {},
+      "reward": 173
+    },
+    "rl": {
+      "total": 403,
+      "handled": 288,
+      "met": 288,
+      "missed": 115,
+      "met_pct": 71.46401985111663,
+      "missed_pct": 28.535980148883375,
+      "average_response_time": 515.0379663049048,
+      "by_priority": {
+        "Low": {
+          "total": 69,
+          "met": 61,
+          "met_pct": 88.40579710144928
+        },
+        "High": {
+          "total": 101,
+          "met": 64,
+          "met_pct": 63.366336633663366
+        },
+        "Medium": {
+          "total": 177,
+          "met": 146,
+          "met_pct": 82.48587570621469
+        },
+        "Critical": {
+          "total": 56,
+          "met": 17,
+          "met_pct": 30.357142857142858
+        }
+      },
+      "action_counts": {
+        "A0": 92,
+        "A1": 91,
+        "A2": 101
+      },
+      "reward": 173
+    }
+  },
+  {
+    "scenario": "Scenario252",
+    "baseline": {
+      "total": 416,
+      "handled": 281,
+      "met": 281,
+      "missed": 135,
+      "met_pct": 67.54807692307692,
+      "missed_pct": 32.45192307692308,
+      "average_response_time": 502.6029857811804,
+      "by_priority": {
+        "High": {
+          "total": 135,
+          "met": 77,
+          "met_pct": 57.03703703703704
+        },
+        "Medium": {
+          "total": 165,
+          "met": 136,
+          "met_pct": 82.42424242424242
+        },
+        "Critical": {
+          "total": 53,
+          "met": 16,
+          "met_pct": 30.18867924528302
+        },
+        "Low": {
+          "total": 63,
+          "met": 52,
+          "met_pct": 82.53968253968254
+        }
+      },
+      "action_counts": {},
+      "reward": 146
+    },
+    "rl": {
+      "total": 416,
+      "handled": 281,
+      "met": 281,
+      "missed": 135,
+      "met_pct": 67.54807692307692,
+      "missed_pct": 32.45192307692308,
+      "average_response_time": 502.6029857811804,
+      "by_priority": {
+        "High": {
+          "total": 135,
+          "met": 77,
+          "met_pct": 57.03703703703704
+        },
+        "Medium": {
+          "total": 165,
+          "met": 136,
+          "met_pct": 82.42424242424242
+        },
+        "Critical": {
+          "total": 53,
+          "met": 16,
+          "met_pct": 30.18867924528302
+        },
+        "Low": {
+          "total": 63,
+          "met": 52,
+          "met_pct": 82.53968253968254
+        }
+      },
+      "action_counts": {
+        "A0": 95,
+        "A1": 92,
+        "A2": 90
+      },
+      "reward": 146
+    }
+  },
+  {
+    "scenario": "Scenario253",
+    "baseline": {
+      "total": 400,
+      "handled": 280,
+      "met": 280,
+      "missed": 120,
+      "met_pct": 70.0,
+      "missed_pct": 30.0,
+      "average_response_time": 525.937414128235,
+      "by_priority": {
+        "Medium": {
+          "total": 149,
+          "met": 117,
+          "met_pct": 78.52348993288591
+        },
+        "High": {
+          "total": 122,
+          "met": 86,
+          "met_pct": 70.49180327868852
+        },
+        "Low": {
+          "total": 72,
+          "met": 56,
+          "met_pct": 77.77777777777777
+        },
+        "Critical": {
+          "total": 57,
+          "met": 21,
+          "met_pct": 36.8421052631579
+        }
+      },
+      "action_counts": {},
+      "reward": 160
+    },
+    "rl": {
+      "total": 400,
+      "handled": 280,
+      "met": 280,
+      "missed": 120,
+      "met_pct": 70.0,
+      "missed_pct": 30.0,
+      "average_response_time": 525.937414128235,
+      "by_priority": {
+        "Medium": {
+          "total": 149,
+          "met": 117,
+          "met_pct": 78.52348993288591
+        },
+        "High": {
+          "total": 122,
+          "met": 86,
+          "met_pct": 70.49180327868852
+        },
+        "Low": {
+          "total": 72,
+          "met": 56,
+          "met_pct": 77.77777777777777
+        },
+        "Critical": {
+          "total": 57,
+          "met": 21,
+          "met_pct": 36.8421052631579
+        }
+      },
+      "action_counts": {
+        "A0": 79,
+        "A1": 100,
+        "A2": 98
+      },
+      "reward": 160
+    }
+  },
+  {
+    "scenario": "Scenario254",
+    "baseline": {
+      "total": 381,
+      "handled": 265,
+      "met": 265,
+      "missed": 116,
+      "met_pct": 69.55380577427822,
+      "missed_pct": 30.446194225721786,
+      "average_response_time": 500.6316522044784,
+      "by_priority": {
+        "High": {
+          "total": 107,
+          "met": 76,
+          "met_pct": 71.02803738317758
+        },
+        "Low": {
+          "total": 70,
+          "met": 55,
+          "met_pct": 78.57142857142857
+        },
+        "Medium": {
+          "total": 148,
+          "met": 117,
+          "met_pct": 79.05405405405405
+        },
+        "Critical": {
+          "total": 56,
+          "met": 17,
+          "met_pct": 30.357142857142858
+        }
+      },
+      "action_counts": {},
+      "reward": 149
+    },
+    "rl": {
+      "total": 381,
+      "handled": 265,
+      "met": 265,
+      "missed": 116,
+      "met_pct": 69.55380577427822,
+      "missed_pct": 30.446194225721786,
+      "average_response_time": 500.6316522044784,
+      "by_priority": {
+        "High": {
+          "total": 107,
+          "met": 76,
+          "met_pct": 71.02803738317758
+        },
+        "Low": {
+          "total": 70,
+          "met": 55,
+          "met_pct": 78.57142857142857
+        },
+        "Medium": {
+          "total": 148,
+          "met": 117,
+          "met_pct": 79.05405405405405
+        },
+        "Critical": {
+          "total": 56,
+          "met": 17,
+          "met_pct": 30.357142857142858
+        }
+      },
+      "action_counts": {
+        "A0": 87,
+        "A1": 82,
+        "A2": 92
+      },
+      "reward": 149
+    }
+  },
+  {
+    "scenario": "Scenario255",
+    "baseline": {
+      "total": 427,
+      "handled": 294,
+      "met": 294,
+      "missed": 133,
+      "met_pct": 68.85245901639344,
+      "missed_pct": 31.147540983606557,
+      "average_response_time": 529.7925287034608,
+      "by_priority": {
+        "Low": {
+          "total": 82,
+          "met": 59,
+          "met_pct": 71.95121951219512
+        },
+        "Medium": {
+          "total": 177,
+          "met": 138,
+          "met_pct": 77.96610169491525
+        },
+        "High": {
+          "total": 109,
+          "met": 79,
+          "met_pct": 72.4770642201835
+        },
+        "Critical": {
+          "total": 59,
+          "met": 18,
+          "met_pct": 30.508474576271187
+        }
+      },
+      "action_counts": {},
+      "reward": 161
+    },
+    "rl": {
+      "total": 427,
+      "handled": 295,
+      "met": 295,
+      "missed": 132,
+      "met_pct": 69.08665105386417,
+      "missed_pct": 30.91334894613583,
+      "average_response_time": 520.6059451338906,
+      "by_priority": {
+        "Low": {
+          "total": 82,
+          "met": 60,
+          "met_pct": 73.17073170731707
+        },
+        "Medium": {
+          "total": 177,
+          "met": 136,
+          "met_pct": 76.8361581920904
+        },
+        "High": {
+          "total": 109,
+          "met": 78,
+          "met_pct": 71.55963302752293
+        },
+        "Critical": {
+          "total": 59,
+          "met": 21,
+          "met_pct": 35.59322033898305
+        }
+      },
+      "action_counts": {
+        "A0": 107,
+        "A1": 92,
+        "A2": 90
+      },
+      "reward": 163
+    }
+  },
+  {
+    "scenario": "Scenario256",
+    "baseline": {
+      "total": 407,
+      "handled": 291,
+      "met": 291,
+      "missed": 116,
+      "met_pct": 71.4987714987715,
+      "missed_pct": 28.5012285012285,
+      "average_response_time": 488.96522525005497,
+      "by_priority": {
+        "High": {
+          "total": 109,
+          "met": 78,
+          "met_pct": 71.55963302752293
+        },
+        "Low": {
+          "total": 92,
+          "met": 73,
+          "met_pct": 79.34782608695652
+        },
+        "Medium": {
+          "total": 153,
+          "met": 122,
+          "met_pct": 79.73856209150327
+        },
+        "Critical": {
+          "total": 53,
+          "met": 18,
+          "met_pct": 33.9622641509434
+        }
+      },
+      "action_counts": {},
+      "reward": 175
+    },
+    "rl": {
+      "total": 407,
+      "handled": 291,
+      "met": 291,
+      "missed": 116,
+      "met_pct": 71.4987714987715,
+      "missed_pct": 28.5012285012285,
+      "average_response_time": 488.96522525005497,
+      "by_priority": {
+        "High": {
+          "total": 109,
+          "met": 78,
+          "met_pct": 71.55963302752293
+        },
+        "Low": {
+          "total": 92,
+          "met": 73,
+          "met_pct": 79.34782608695652
+        },
+        "Medium": {
+          "total": 153,
+          "met": 122,
+          "met_pct": 79.73856209150327
+        },
+        "Critical": {
+          "total": 53,
+          "met": 18,
+          "met_pct": 33.9622641509434
+        }
+      },
+      "action_counts": {
+        "A0": 109,
+        "A1": 93,
+        "A2": 87
+      },
+      "reward": 175
+    }
+  },
+  {
+    "scenario": "Scenario257",
+    "baseline": {
+      "total": 385,
+      "handled": 288,
+      "met": 288,
+      "missed": 97,
+      "met_pct": 74.8051948051948,
+      "missed_pct": 25.194805194805195,
+      "average_response_time": 510.23931397952555,
+      "by_priority": {
+        "Low": {
+          "total": 63,
+          "met": 56,
+          "met_pct": 88.88888888888889
+        },
+        "Medium": {
+          "total": 158,
+          "met": 130,
+          "met_pct": 82.27848101265823
+        },
+        "High": {
+          "total": 114,
+          "met": 86,
+          "met_pct": 75.43859649122807
+        },
+        "Critical": {
+          "total": 50,
+          "met": 16,
+          "met_pct": 32.0
+        }
+      },
+      "action_counts": {},
+      "reward": 191
+    },
+    "rl": {
+      "total": 385,
+      "handled": 288,
+      "met": 288,
+      "missed": 97,
+      "met_pct": 74.8051948051948,
+      "missed_pct": 25.194805194805195,
+      "average_response_time": 510.23931397952555,
+      "by_priority": {
+        "Low": {
+          "total": 63,
+          "met": 56,
+          "met_pct": 88.88888888888889
+        },
+        "Medium": {
+          "total": 158,
+          "met": 130,
+          "met_pct": 82.27848101265823
+        },
+        "High": {
+          "total": 114,
+          "met": 86,
+          "met_pct": 75.43859649122807
+        },
+        "Critical": {
+          "total": 50,
+          "met": 16,
+          "met_pct": 32.0
+        }
+      },
+      "action_counts": {
+        "A0": 95,
+        "A1": 98,
+        "A2": 90
+      },
+      "reward": 191
+    }
+  },
+  {
+    "scenario": "Scenario258",
+    "baseline": {
+      "total": 391,
+      "handled": 279,
+      "met": 279,
+      "missed": 112,
+      "met_pct": 71.35549872122762,
+      "missed_pct": 28.644501278772378,
+      "average_response_time": 535.1700249763184,
+      "by_priority": {
+        "Low": {
+          "total": 77,
+          "met": 61,
+          "met_pct": 79.22077922077922
+        },
+        "Medium": {
+          "total": 156,
+          "met": 127,
+          "met_pct": 81.41025641025641
+        },
+        "Critical": {
+          "total": 52,
+          "met": 17,
+          "met_pct": 32.69230769230769
+        },
+        "High": {
+          "total": 106,
+          "met": 74,
+          "met_pct": 69.81132075471699
+        }
+      },
+      "action_counts": {},
+      "reward": 167
+    },
+    "rl": {
+      "total": 391,
+      "handled": 279,
+      "met": 279,
+      "missed": 112,
+      "met_pct": 71.35549872122762,
+      "missed_pct": 28.644501278772378,
+      "average_response_time": 535.1700249763184,
+      "by_priority": {
+        "Low": {
+          "total": 77,
+          "met": 61,
+          "met_pct": 79.22077922077922
+        },
+        "Medium": {
+          "total": 156,
+          "met": 127,
+          "met_pct": 81.41025641025641
+        },
+        "Critical": {
+          "total": 52,
+          "met": 17,
+          "met_pct": 32.69230769230769
+        },
+        "High": {
+          "total": 106,
+          "met": 74,
+          "met_pct": 69.81132075471699
+        }
+      },
+      "action_counts": {
+        "A0": 86,
+        "A1": 94,
+        "A2": 98
+      },
+      "reward": 167
+    }
+  },
+  {
+    "scenario": "Scenario259",
+    "baseline": {
+      "total": 366,
+      "handled": 276,
+      "met": 276,
+      "missed": 90,
+      "met_pct": 75.40983606557377,
+      "missed_pct": 24.59016393442623,
+      "average_response_time": 464.9688439097474,
+      "by_priority": {
+        "Critical": {
+          "total": 46,
+          "met": 22,
+          "met_pct": 47.82608695652174
+        },
+        "Medium": {
+          "total": 141,
+          "met": 116,
+          "met_pct": 82.26950354609929
+        },
+        "Low": {
+          "total": 78,
+          "met": 71,
+          "met_pct": 91.02564102564102
+        },
+        "High": {
+          "total": 101,
+          "met": 67,
+          "met_pct": 66.33663366336634
+        }
+      },
+      "action_counts": {},
+      "reward": 186
+    },
+    "rl": {
+      "total": 366,
+      "handled": 276,
+      "met": 276,
+      "missed": 90,
+      "met_pct": 75.40983606557377,
+      "missed_pct": 24.59016393442623,
+      "average_response_time": 464.9688439097474,
+      "by_priority": {
+        "Critical": {
+          "total": 46,
+          "met": 22,
+          "met_pct": 47.82608695652174
+        },
+        "Medium": {
+          "total": 141,
+          "met": 116,
+          "met_pct": 82.26950354609929
+        },
+        "Low": {
+          "total": 78,
+          "met": 71,
+          "met_pct": 91.02564102564102
+        },
+        "High": {
+          "total": 101,
+          "met": 67,
+          "met_pct": 66.33663366336634
+        }
+      },
+      "action_counts": {
+        "A0": 88,
+        "A1": 89,
+        "A2": 94
+      },
+      "reward": 186
+    }
+  },
+  {
+    "scenario": "Scenario260",
+    "baseline": {
+      "total": 438,
+      "handled": 325,
+      "met": 325,
+      "missed": 113,
+      "met_pct": 74.20091324200914,
+      "missed_pct": 25.799086757990867,
+      "average_response_time": 531.2331542474607,
+      "by_priority": {
+        "Medium": {
+          "total": 178,
+          "met": 144,
+          "met_pct": 80.89887640449439
+        },
+        "Low": {
+          "total": 83,
+          "met": 69,
+          "met_pct": 83.13253012048193
+        },
+        "High": {
+          "total": 128,
+          "met": 91,
+          "met_pct": 71.09375
+        },
+        "Critical": {
+          "total": 49,
+          "met": 21,
+          "met_pct": 42.857142857142854
+        }
+      },
+      "action_counts": {},
+      "reward": 212
+    },
+    "rl": {
+      "total": 438,
+      "handled": 324,
+      "met": 324,
+      "missed": 114,
+      "met_pct": 73.97260273972603,
+      "missed_pct": 26.027397260273972,
+      "average_response_time": 528.398833385082,
+      "by_priority": {
+        "Medium": {
+          "total": 178,
+          "met": 144,
+          "met_pct": 80.89887640449439
+        },
+        "Low": {
+          "total": 83,
+          "met": 69,
+          "met_pct": 83.13253012048193
+        },
+        "High": {
+          "total": 128,
+          "met": 90,
+          "met_pct": 70.3125
+        },
+        "Critical": {
+          "total": 49,
+          "met": 21,
+          "met_pct": 42.857142857142854
+        }
+      },
+      "action_counts": {
+        "A0": 95,
+        "A1": 87,
+        "A2": 134
+      },
+      "reward": 210
+    }
+  }
+]

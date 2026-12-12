@@ -1,0 +1,81 @@
+{
+  "baseline": {
+    "total": 8096,
+    "handled": 5721,
+    "met": 5721,
+    "missed": 2375,
+    "met_pct": 70.66452569169961,
+    "missed_pct": 29.335474308300395,
+    "average_response_time": 501.45454380535887,
+    "by_priority": {
+      "Low": {
+        "total": 1451,
+        "met": 1192,
+        "met_pct": 82.15024121295659
+      },
+      "Medium": {
+        "total": 3183,
+        "met": 2502,
+        "met_pct": 78.60508953817154
+      },
+      "High": {
+        "total": 2337,
+        "met": 1620,
+        "met_pct": 69.3196405648267
+      },
+      "Critical": {
+        "total": 1125,
+        "met": 407,
+        "met_pct": 36.17777777777778
+      }
+    },
+    "action_counts": {},
+    "reward": 3346
+  },
+  "rl": {
+    "total": 8096,
+    "handled": 5721,
+    "met": 5721,
+    "missed": 2375,
+    "met_pct": 70.66452569169961,
+    "missed_pct": 29.335474308300395,
+    "average_response_time": 501.57986213789115,
+    "by_priority": {
+      "Low": {
+        "total": 1451,
+        "met": 1193,
+        "met_pct": 82.21915920055135
+      },
+      "Medium": {
+        "total": 3183,
+        "met": 2498,
+        "met_pct": 78.4794219289978
+      },
+      "High": {
+        "total": 2337,
+        "met": 1619,
+        "met_pct": 69.27685066324348
+      },
+      "Critical": {
+        "total": 1125,
+        "met": 411,
+        "met_pct": 36.53333333333333
+      }
+    },
+    "action_counts": {
+      "A0": 5383,
+      "A1": 245,
+      "A2": 0
+    },
+    "reward": 3346
+  },
+  "difference": {
+    "met_pct_points": 0.0,
+    "met": 0,
+    "average_response_time": 0.12531833253228797
+  },
+  "scenario_count": 20,
+  "model": "output/experiments/run_04/rl_model.json",
+  "seed": 43,
+  "split": "evaluation"
+}

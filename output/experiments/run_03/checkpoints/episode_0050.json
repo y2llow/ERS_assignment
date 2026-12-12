@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "hyperparameters": {
+    "alpha": 0.01,
+    "gamma": 0.9,
+    "epsilon": 0.8560850653773279,
+    "epsilon_min": 0.05,
+    "epsilon_decay": 0.999,
+    "seed": 42
+  },
+  "feature_names": [
+    "bias",
+    "availability",
+    "workload",
+    "travel_time",
+    "urgency",
+    "skill_coverage",
+    "time"
+  ],
+  "actions": {
+    "A0": {
+      "Critical": 10.0,
+      "High": 10.0,
+      "Medium": 3.0,
+      "Low": 1.0
+    },
+    "A1": {
+      "Critical": 20.0,
+      "High": 10.0,
+      "Medium": 3.0,
+      "Low": 1.0
+    },
+    "A2": {
+      "Critical": 4.0,
+      "High": 3.0,
+      "Medium": 2.0,
+      "Low": 1.0
+    }
+  },
+  "weights": {
+    "A0": {
+      "bias": 4.745720993770888,
+      "availability": 0.840437652494132,
+      "workload": -0.6189732316588331,
+      "travel_time": 1.5136540582866866,
+      "urgency": -1.5042043219836982,
+      "skill_coverage": 1.5602465518874429,
+      "time": 0.770818945609272
+    },
+    "A1": {
+      "bias": 4.557169803964836,
+      "availability": 0.9555375548048931,
+      "workload": -0.5290381436566773,
+      "travel_time": 1.5696547921696107,
+      "urgency": -1.3508603637358416,
+      "skill_coverage": 1.5542775025378046,
+      "time": 0.7898313460301929
+    },
+    "A2": {
+      "bias": 4.422323121539196,
+      "availability": 0.9562738408419815,
+      "workload": -0.5768316248619115,
+      "travel_time": 1.6908709796512915,
+      "urgency": -1.4947654253601887,
+      "skill_coverage": 1.1814297023729323,
+      "time": 0.9113636994499024
+    }
+  },
+  "normalization": {
+    "workload_limit": 20,
+    "travel_time_limit": 1800.0,
+    "urgency_threshold": 300.0,
+    "day_seconds": 86400.0
+  },
+  "rewards": {
+    "met": 1.0,
+    "missed": -1.0
+  }
+}
