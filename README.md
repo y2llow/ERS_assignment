@@ -13,7 +13,7 @@ Python 3.10 or later (tested with 3.12). The simulator, generator and RL agent o
 ```bash
 git clone https://github.com/y2llow/ERS_assignment.git
 cd ERS_assignment
-python -m pip install -r requirements.txt
+python -m pip install -r docs/requirements.txt
 python -m pytest -q          # expected: 216 passed
 ```
 
@@ -32,7 +32,7 @@ src/                   Simulation, allocator, Bayesian/HMM/A* and RL agent
 city/                  Fixed Assignment 2 city (graph, responders, shifts, traffic)
 assignment1_files/     Original Assignment 1 scenarios (also used by the tests)
 tests/                 Automated tests
-output/experiments/    Archived runs (run_01, run_02) with saved models and results
+output/experiments/    Archived runs (run_04, run_02_preview) with saved models and results
 ```
 
 ## 3. Run the baseline (no RL)
@@ -55,7 +55,7 @@ This writes `plan.json` and `statistics.txt` to the output directory. `generate_
 ## 4. Generate incident days
 
 ```bash
-python incident_generator.py --seed 42 --training 96 --validation 24 --evaluation 20 --output output/scenarios
+python incident_generator.py --seed 42 --training 200 --validation 40 --evaluation 20 --output output/scenarios
 ```
 
 - Creates `Scenario1…ScenarioN` folders (fixed city files + a generated `incidents.csv`) and `splits.csv`, listing each scenario as `training`, `validation` or `evaluation`.
@@ -67,7 +67,7 @@ python incident_generator.py --seed 42 --training 96 --validation 24 --evaluatio
 ## 5. Train
 
 ```bash
-python train_rl.py --scenarios output/scenarios --seed 42 --epsilon 0.30 --epsilon-decay 0.98 --output output/rl_training
+python train_rl.py --scenarios output/scenarios --seed 42 --epsilon 0.90 --epsilon-decay 0.98 --output output/rl_training
 ```
 
 | Option | Meaning | Default |
@@ -80,7 +80,7 @@ python train_rl.py --scenarios output/scenarios --seed 42 --epsilon 0.30 --epsil
 | `--checkpoint-every` | Save a checkpoint every N episodes | 25 |
 | `--limit N` | Train on the first N training days only (quick test) | all |
 
-**Note:** the code defaults (0.90 / 0.999) are the settings of run_02. The hyperparameters in the report table (0.30 / 0.98) are those of run_01, so pass them explicitly as above to reproduce run_01. Other fixed values: alpha 0.01, gamma 0.90, minimum epsilon 0.05, initial weights 0.
+**Note:** the code defaults (0.90 / 0.999) are the settings of run_02 (epsilon decays slowly, so the agent keeps exploring). run_04 starts at the same epsilon but decays faster (0.98 per episode), so epsilon reaches its minimum of 0.05 after roughly three quarters of the 200 training episodes. Pass `--epsilon-decay 0.98` explicitly to reproduce run_04. Other fixed values: alpha 0.01, gamma 0.90, minimum epsilon 0.05, initial weights 0.
 
 Training uses only the `training` split, one day per episode. Weights are kept between episodes and epsilon decays after every episode. Output files:
 
@@ -90,7 +90,7 @@ Training uses only the `training` split, one day per episode. Weights are kept b
 - `checkpoints/episode_XXXX.json`: intermediate models
 - `splits.csv`: copy of the split manifest
 
-Training takes about 2 seconds per day (96 days ≈ 3–4 minutes on a normal laptop).
+Training takes about 2 seconds per day (200 days ≈ 6–7 minutes on a normal laptop).
 
 ## 6. Plot training
 
@@ -113,24 +113,26 @@ python evaluate_rl.py --scenarios output/scenarios --split evaluation --model ou
 
 ## 8. Reproduce the archived runs
 
-Both runs are stored in `output/experiments/` with `rl_model.json`, `training_history.jsonl`, `splits.csv` and `evaluation_summary.json` / `evaluation_days.*`. Both archived evaluations were made on the **validation** split.
+The runs are stored in `output/experiments/` with `rl_model.json`, `training_history.jsonl`, `splits.csv` and `evaluation_summary.json` / `evaluation_days.*`.
 
-| | run_01 | run_02 |
+| | run_04 | run_02 |
 | --- | --- | --- |
 | Generator seed | 42 | 1 |
-| Training / validation days | 96 / 24 | 200 / 40 |
+| Training / validation / evaluation days | 200 / 40 / 20 | 200 / 40 / – |
 | Agent seed | 42 | 42 |
-| Initial epsilon / decay | 0.30 / 0.98 | 0.90 / 0.999 |
+| Initial epsilon / decay | 0.90 / 0.98 | 0.90 / 0.999 |
+| Evaluated on split | evaluation | validation |
 
-**run_01**
+**run_04** (epsilon starts high and is low by about three quarters of training; the agent converges to action A0)
 
 ```bash
-python incident_generator.py --seed 42 --training 96 --validation 24 --output output/scenarios_run_01
-python train_rl.py --scenarios output/scenarios_run_01 --seed 42 --epsilon 0.30 --epsilon-decay 0.98 --output output/rl_training_run_01
-python evaluate_rl.py --scenarios output/scenarios_run_01 --split validation --model output/rl_training_run_01/rl_model.json --output output/rl_evaluation/run_01
+python incident_generator.py --seed 42 --training 200 --validation 40 --evaluation 20 --output output/scenarios_run_04
+python train_rl.py --scenarios output/scenarios_run_04 --seed 42 --epsilon 0.90 --epsilon-decay 0.98 --output output/rl_training_run_04
+python plot_training.py --run output/rl_training_run_04
+python evaluate_rl.py --scenarios output/scenarios_run_04 --split evaluation --model output/rl_training_run_04/rl_model.json --output output/rl_evaluation/run_04
 ```
 
-**run_02**
+**run_02** (epsilon stays high, so the agent keeps exploring)
 
 ```bash
 python incident_generator.py --seed 1 --training 200 --validation 40 --output output/scenarios_run_02
@@ -138,9 +140,7 @@ python train_rl.py --scenarios output/scenarios_run_02 --seed 42 --epsilon 0.90 
 python evaluate_rl.py --scenarios output/scenarios_run_02 --split validation --model output/rl_training_run_02/rl_model.json --output output/rl_evaluation/run_02
 ```
 
-To evaluate an archived model without retraining, regenerate the matching scenarios (commands above) and point `--model` to `output/experiments/run_0X/rl_model.json`.
-
-Checks done while preparing this README: retraining run_01 reproduces the archived per-episode rewards and action counts (checked for the first 3 episodes), and evaluating the archived run_01 model on regenerated seed-42 days reproduces the archived per-day results (checked for 3 days).
+To evaluate an archived model without retraining, regenerate the matching scenarios (commands above) and point `--model` to `output/experiments/run_04/rl_model.json` (or `run_02_preview`).
 
 ## 9. Tests
 
